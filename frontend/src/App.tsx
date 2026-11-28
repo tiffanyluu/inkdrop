@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import Signup from "./components/Signup";
 import Login from "./components/Login";
+import Logo from "./components/Logo";
+import NotificationBell from "./components/NotificationBell";
+import UserMenu from "./components/UserMenu";
 import Search from "./pages/Search";
 import Library from "./pages/Library";
 import Notifications from "./pages/Notifications";
-import { Routes, Route, Link } from "react-router";
+import { Routes, Route, Link, useLocation } from "react-router";
 import type { UnseenCount, User } from "./types";
 
 export default function App() {
@@ -13,6 +16,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [showSignup, setShowSignup] = useState<boolean>(false);
   const [unseenCount, setUnseenCount] = useState<number>(0);
+  const location = useLocation();
 
   const fetchUser = async () => {
     try {
@@ -56,8 +60,8 @@ export default function App() {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       setUser(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+    } catch {
+      window.alert("Couldn't log out. Try again.");
     }
   };
 
@@ -80,46 +84,192 @@ export default function App() {
     }
   }, [user]);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!user) {
-    if (showSignup) {
-      return (
-        <>
-          <Signup onSignup={handleLogin} />
-          <button onClick={() => setShowSignup(false)}>
-            Have an account? Log in
-          </button>
-        </>
-      );
-    }
+  const onLibrary =
+    location.pathname === "/" || location.pathname.startsWith("/library");
+  const onSearch = location.pathname.startsWith("/search");
+
+  if (loading)
     return (
-      <>
-        <Login onLogin={handleLogin} />
-        <button onClick={() => setShowSignup(true)}>Create account</button>
-      </>
+      <div className="splash" role="status" aria-label="Loading">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <clipPath id="splash-ink-clip">
+            <rect className="splash-ink" width="24" height="24" />
+          </clipPath>
+          <path
+            d="M12 2.5c-.3 0-.6.15-.78.4C9.3 5.6 5.5 10.9 5.5 14.5a6.5 6.5 0 0 0 13 0c0-3.6-3.8-8.9-5.72-11.6A.95.95 0 0 0 12 2.5z"
+            fill="#1c1917"
+            clipPath="url(#splash-ink-clip)"
+          />
+          <path
+            d="M12 2.5c-.3 0-.6.15-.78.4C9.3 5.6 5.5 10.9 5.5 14.5a6.5 6.5 0 0 0 13 0c0-3.6-3.8-8.9-5.72-11.6A.95.95 0 0 0 12 2.5z"
+            fill="none"
+            stroke="#1c1917"
+            strokeWidth="1.2"
+          />
+        </svg>
+        <span>inkdrop</span>
+      </div>
+    );
+  if (error)
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center px-5 text-center">
+        <p className="text-stone-600">Couldn't reach inkdrop.</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-3 h-10 rounded-lg border border-stone-500 bg-white px-4 text-sm font-medium transition hover:border-stone-900"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  if (!user) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center px-5 py-10">
+        <div className="mb-8 text-stone-900">
+          <Logo />
+        </div>
+        <div className="w-full max-w-sm">
+          {showSignup ? (
+            <>
+              <Signup onSignup={handleLogin} />
+              <p className="mt-6 text-center text-sm text-stone-500">
+                Have an account?{" "}
+                <button
+                  onClick={() => setShowSignup(false)}
+                  className="font-medium text-stone-900 hover:underline"
+                >
+                  Log in
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+              <Login onLogin={handleLogin} />
+              <p className="mt-6 text-center text-sm text-stone-500">
+                New to inkdrop?{" "}
+                <button
+                  onClick={() => setShowSignup(true)}
+                  className="font-medium text-stone-900 hover:underline"
+                >
+                  Create an account
+                </button>
+              </p>
+            </>
+          )}
+        </div>
+      </div>
     );
   }
   return (
-    <>
-      <h1 className="text-3xl font-bold text-blue-600">Hi {user.first_name}</h1>
-      <nav>
-        <Link to="/">Library</Link>
-        <Link to="/search">Search</Link>
-        <Link to="/notifications">
-          Notifications {unseenCount > 0 && `(${unseenCount})`}
+    <div className="min-h-screen bg-paper text-stone-900">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-stone-200 bg-paper pr-2 pl-4 md:px-6">
+        <div className="flex items-center gap-10">
+          <Link to="/" className="text-stone-900">
+            <Logo />
+          </Link>
+          <nav className="hidden gap-7 text-sm md:flex">
+            <Link
+              to="/"
+              className={
+                onLibrary
+                  ? "font-semibold text-stone-900"
+                  : "text-stone-500 hover:text-stone-900"
+              }
+            >
+              Library
+            </Link>
+            <Link
+              to="/search"
+              className={
+                onSearch
+                  ? "font-semibold text-stone-900"
+                  : "text-stone-500 hover:text-stone-900"
+              }
+            >
+              Search
+            </Link>
+          </nav>
+        </div>
+        <div className="flex items-center gap-1 md:gap-2">
+          <NotificationBell
+            unseenCount={unseenCount}
+            onSeen={fetchUnseenCount}
+          />
+          <UserMenu firstName={user.first_name} onLogout={handleLogout} />
+        </div>
+      </header>
+
+      <main className="pb-16 md:pb-0">
+        <Routes>
+          <Route element={<Library />}>
+            <Route path="/" element={null} />
+            <Route path="/library/:subscriptionPublicId" element={null} />
+          </Route>
+          <Route path="/search" element={<Search />} />
+          <Route
+            path="/notifications"
+            element={<Notifications onSeen={fetchUnseenCount} />}
+          />
+          <Route
+            path="*"
+            element={
+              <p className="py-20 text-center text-stone-500">Page not found</p>
+            }
+          />
+        </Routes>
+      </main>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t border-stone-200 bg-paper md:hidden"
+      >
+        <Link
+          to="/"
+          className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${
+            onLibrary
+              ? "font-semibold text-stone-900"
+              : "font-medium text-stone-400"
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-[22px] w-[22px]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 19.5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14.5" />
+            <path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20" />
+          </svg>
+          Library
+        </Link>
+        <Link
+          to="/search"
+          className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${
+            onSearch
+              ? "font-semibold text-stone-900"
+              : "font-medium text-stone-400"
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-[22px] w-[22px]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          Search
         </Link>
       </nav>
-      <Routes>
-        <Route path="/" element={<Library />} />
-        <Route path="/search" element={<Search />} />
-        <Route
-          path="/notifications"
-          element={<Notifications onSeen={fetchUnseenCount} />}
-        />
-        <Route path="*" element={<p>Page not found</p>} />
-      </Routes>
-      <button onClick={handleLogout}>Logout</button>
-    </>
+    </div>
   );
 }

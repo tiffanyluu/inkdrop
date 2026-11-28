@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { TitleResult } from "../types";
+import Cover from "../components/Cover";
 
 export default function Search() {
   const [query, setQuery] = useState<string>("");
@@ -7,6 +8,7 @@ export default function Search() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [subscribedNames, setSubscribedNames] = useState<string[]>([]);
+  const [subscribingNames, setSubscribingNames] = useState<string[]>([]);
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -32,7 +34,9 @@ export default function Search() {
   };
 
   const handleSubscribe = async (title: TitleResult) => {
+    const sourceId = title.sources[0].source_id;
     setError(null);
+    setSubscribingNames((names) => [...names, sourceId]);
 
     try {
       const response = await fetch("/api/subscriptions", {
@@ -47,56 +51,100 @@ export default function Search() {
       if (!response.ok) {
         throw new Error(`HTTP Error! Status: ${response.status}`);
       }
-      setSubscribedNames([...subscribedNames, title.sources[0].source_id]);
+      setSubscribedNames((names) => [...names, sourceId]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setSubscribingNames((names) => names.filter((name) => name !== sourceId));
     }
   };
   return (
-    <>
-      <form onSubmit={handleSubmit}>
-        <h2>Search</h2>
-
-        {error && <p style={{ color: "red" }}>{error}</p>}
-
-        <div>
-          <label htmlFor="search">Search For a Title</label>
-          <input
-            id="search"
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            required
-          />
-        </div>
-        <button type="submit" disabled={loading}>
+    <div className="mx-auto max-w-[680px] px-4 pt-6 pb-10 md:pt-12">
+      <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">
+        Search
+      </h1>
+      <form onSubmit={handleSubmit} className="mt-5 flex gap-2.5">
+        <label htmlFor="search" className="sr-only">
+          Search for a series
+        </label>
+        <input
+          id="search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search for a series"
+          required
+          className="h-12 w-full min-w-0 rounded-[10px] border border-stone-300 bg-white px-4 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+        />
+        <button
+          type="submit"
+          disabled={loading}
+          className="h-12 shrink-0 rounded-[10px] bg-accent px-5 text-[15px] font-semibold text-white transition hover:bg-accent-dark disabled:opacity-60"
+        >
           {loading ? "Searching..." : "Search"}
         </button>
       </form>
-      {titles !== null && titles.length === 0 && <p>No results</p>}
-      {titles !== null && (
-        <ul>
-          {titles.map((title) => (
-            <li key={title.name}>
-              {title.cover_url && (
-                <img
-                  src={"/api/covers?url=" + encodeURIComponent(title.cover_url)}
-                  alt={title.name}
-                  width={100}
-                />
-              )}
-              {title.name}
-              {subscribedNames.includes(title.sources[0].source_id) ? (
-                <button disabled>Subscribed ✓</button>
-              ) : (
-                <button onClick={() => handleSubscribe(title)}>
-                  Subscribe
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+
+      {error && (
+        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
-    </>
+
+      {titles !== null && (
+        <>
+          <p className="mt-7 mb-2 text-[13px] text-stone-500">
+            {titles.length === 1 ? "1 result" : `${titles.length} results`}
+          </p>
+          <ul className="border-t border-stone-100">
+            {titles.map((title) => (
+              <li
+                key={title.sources[0].source_id}
+                className="flex items-center gap-4 border-b border-stone-100 py-3.5"
+              >
+                <Cover
+                  titleName={title.name}
+                  coverUrl={title.cover_url}
+                  className="h-[72px] w-12 rounded"
+                />
+                <span className="min-w-0 flex-1 text-[15px] font-medium">
+                  {title.name}
+                </span>
+                {title.subscribed ||
+                subscribedNames.includes(title.sources[0].source_id) ? (
+                  <span className="flex h-10 items-center gap-1.5 px-3 text-sm font-medium text-stone-500">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    In library
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => handleSubscribe(title)}
+                    disabled={subscribingNames.includes(
+                      title.sources[0].source_id,
+                    )}
+                    className="h-10 shrink-0 rounded-lg border border-stone-500 disabled:opacity-60 px-4 text-sm font-medium text-stone-900 transition hover:border-stone-900 hover:bg-stone-200/60"
+                  >
+                    {subscribingNames.includes(title.sources[0].source_id)
+                      ? "Subscribing…"
+                      : "Subscribe"}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   );
 }

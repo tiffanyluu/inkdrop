@@ -8,6 +8,7 @@ class AthreaSeries(BaseModel):
     name: str
     cover_url: str
     authors: list[str]
+    alt_titles: list[str]
     status: str
     description: str
     latest_free_chapter: Decimal | None

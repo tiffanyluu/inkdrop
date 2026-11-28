@@ -5,9 +5,64 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>inkdrop</title>
+    <style>
+      /* Shown before the app's code loads; React replaces it on start. */
+      body {
+        margin: 0;
+        background-color: #faf8f5;
+      }
+      .splash {
+        display: flex;
+        min-height: 100vh;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+      .splash span {
+        font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #1c1917;
+      }
+      .splash svg {
+        width: 40px;
+        height: 40px;
+      }
+      /* The ink rises from the bottom of the drop, then starts over. */
+      .splash-ink {
+        animation: splash-fill 4.5s linear infinite;
+      }
+      @keyframes splash-fill {
+        0% {
+          transform: translateY(24px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-ink {
+          animation: none;
+          transform: translateY(0);
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="splash" role="status" aria-label="Loading">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <clipPath id="splash-ink-clip">
+            <rect class="splash-ink" width="24" height="24" />
+          </clipPath>
+          <path d="M12 2.5c-.3 0-.6.15-.78.4C9.3 5.6 5.5 10.9 5.5 14.5a6.5 6.5 0 0 0 13 0c0-3.6-3.8-8.9-5.72-11.6A.95.95 0 0 0 12 2.5z" fill="#1c1917" clip-path="url(#splash-ink-clip)" />
+          <path d="M12 2.5c-.3 0-.6.15-.78.4C9.3 5.6 5.5 10.9 5.5 14.5a6.5 6.5 0 0 0 13 0c0-3.6-3.8-8.9-5.72-11.6A.95.95 0 0 0 12 2.5z" fill="none" stroke="#1c1917" stroke-width="1.2" />
+        </svg>
+        <span>inkdrop</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

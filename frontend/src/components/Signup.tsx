@@ -44,43 +44,72 @@ export default function Signup({ onSignup }: SignupProps) {
     }
   };
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Signup</h2>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <h1 className="text-center text-2xl font-bold tracking-tight">
+        Create your account
+      </h1>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       <div>
-        <label htmlFor="firstName">First Name</label>
+        <label
+          className="block text-sm font-medium text-stone-700"
+          htmlFor="firstName"
+        >
+          First Name
+        </label>
         <input
           id="firstName"
           type="text"
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
           required
+          className="mt-1.5 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </div>
       <div>
-        <label htmlFor="lastName">Last Name</label>
+        <label
+          className="block text-sm font-medium text-stone-700"
+          htmlFor="lastName"
+        >
+          Last Name
+        </label>
         <input
           id="lastName"
           type="text"
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
           required
+          className="mt-1.5 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </div>
       <div>
-        <label htmlFor="email">Email</label>
+        <label
+          className="block text-sm font-medium text-stone-700"
+          htmlFor="email"
+        >
+          Email
+        </label>
         <input
           id="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          className="mt-1.5 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </div>
       <div>
-        <label htmlFor="password">Password</label>
+        <label
+          className="block text-sm font-medium text-stone-700"
+          htmlFor="password"
+        >
+          Password
+        </label>
         <input
           id="password"
           type="password"
@@ -88,9 +117,14 @@ export default function Signup({ onSignup }: SignupProps) {
           minLength={8}
           onChange={(e) => setPassword(e.target.value)}
           required
+          className="mt-1.5 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </div>
-      <button type="submit" disabled={loading}>
+      <button
+        type="submit"
+        disabled={loading}
+        className="mt-2 h-12 rounded-[10px] bg-accent font-semibold text-white transition hover:bg-accent-dark disabled:opacity-60"
+      >
         {loading ? "Creating account..." : "Create Account"}
       </button>
     </form>

@@ -16,6 +16,7 @@ export interface TitleResult {
   name: string;
   cover_url: string | null;
   sources: TitleSource[];
+  subscribed: boolean;
 }
 
 export type TitleStatus = "ONGOING" | "COMPLETED" | "HIATUS" | "CANCELED";
@@ -32,8 +33,13 @@ export interface SubscriptionItem {
   has_new_chapter: boolean;
 }
 
+export interface SubscriptionDetail extends SubscriptionItem {
+  description: string | null;
+}
+
 export interface NotificationItem {
   notification_public_id: string;
+  subscription_public_id: string | null;
   title_name: string;
   cover_url: string | null;
   chapter: string;
