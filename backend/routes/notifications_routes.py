@@ -15,6 +15,7 @@ router = APIRouter(prefix="/notifications")
 
 class NotificationItem(BaseModel):
     notification_public_id: UUID
+    subscription_public_id: UUID | None
     title_name: str
     cover_url: str | None
     chapter: Decimal

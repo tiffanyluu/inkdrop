@@ -62,6 +62,36 @@ async def list_subscriptions(conn: Connection, user_row_id: int) -> list[Record]
     )
 
 
+async def get_subscription(
+    conn: Connection, user_row_id: int, subscription_public_id: UUID
+) -> Record | None:
+    return await conn.fetchrow(
+        """
+        SELECT
+            s.subscription_public_id,
+            t.title_public_id,
+            t.title_name,
+            t.cover_url,
+            t.title_status,
+            t.description,
+            s.latest_read_chapter,
+            s.read_url,
+            MAX(ts.latest_free_chapter) AS latest_free_chapter,
+            COALESCE(
+                MAX(ts.latest_free_chapter) > COALESCE(s.latest_read_chapter, 0),
+                false
+            ) AS has_new_chapter
+        FROM subscriptions s
+        JOIN titles t ON s.title_row_id = t.row_id
+        JOIN title_sources ts ON t.row_id = ts.title_row_id
+        WHERE s.user_row_id = $1 AND s.subscription_public_id = $2
+        GROUP BY t.row_id, s.row_id
+        """,
+        user_row_id,
+        subscription_public_id,
+    )
+
+
 async def update_subscription(
     conn: Connection,
     user_row_id: int,

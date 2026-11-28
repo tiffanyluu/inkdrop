@@ -26,9 +26,10 @@ async def list_notifications(
 ) -> list[Record]:
     return await conn.fetch(
         """
-        SELECT n.notification_public_id, t.title_name, t.cover_url, n.chapter, n.seen_datetime, n.create_datetime
+        SELECT n.notification_public_id, s.subscription_public_id, t.title_name, t.cover_url, n.chapter, n.seen_datetime, n.create_datetime
         FROM notifications n
         JOIN titles t ON n.title_row_id = t.row_id
+        LEFT JOIN subscriptions s ON s.user_row_id = n.user_row_id AND s.title_row_id = n.title_row_id
         WHERE n.user_row_id = $1
             AND (NOT $2 OR n.seen_datetime IS NULL)
         ORDER BY (n.seen_datetime IS NULL) DESC, n.create_datetime DESC

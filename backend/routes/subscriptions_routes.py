@@ -69,6 +69,23 @@ async def list_subscriptions(user: CurrentUser, pool: DbPool) -> list[Subscripti
     return [SubscriptionItem(**dict(row)) for row in rows]
 
 
+class SubscriptionDetail(SubscriptionItem):
+    description: str | None
+
+
+@router.get("/{subscription_public_id}")
+async def get_subscription(
+    subscription_public_id: UUID, user: CurrentUser, pool: DbPool
+) -> SubscriptionDetail:
+    try:
+        subscription = await subscriptions_controller.get_subscription(
+            pool, user["row_id"], subscription_public_id
+        )
+    except SubscriptionNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return SubscriptionDetail(**dict(subscription))
+
+
 class SubscriptionUpdateRequest(BaseModel):
     latest_read_chapter: Decimal | None = None
     read_url: str | None = None
