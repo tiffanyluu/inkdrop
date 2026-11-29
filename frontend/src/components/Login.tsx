@@ -44,6 +44,7 @@ export default function Login({ onLogin }: LoginProps) {
           id="email"
           type="email"
           value={email}
+          autoComplete="username"
           onChange={(e) => setEmail(e.target.value)}
           required
           className="mt-1.5 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
@@ -60,6 +61,7 @@ export default function Login({ onLogin }: LoginProps) {
           id="password"
           type="password"
           value={password}
+          autoComplete="current-password"
           onChange={(e) => setPassword(e.target.value)}
           required
           className="mt-1.5 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
