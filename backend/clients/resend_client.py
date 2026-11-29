@@ -9,7 +9,7 @@ resend.api_key = settings.resend_api_key
 async def send_email(to: str, subject: str, html: str) -> None:
     try:
         params: resend.Emails.SendParams = {
-            "from": "Inkdrop <onboarding@resend.dev>",
+            "from": "Inkdrop <notifications@myinkdrop.com>",
             "to": [to],
             "subject": subject,
             "html": html,
