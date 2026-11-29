@@ -16,6 +16,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
   redis:
     image: redis:8.10-alpine
     restart: unless-stopped
@@ -32,6 +33,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
   api:
     build: ./backend
     restart: unless-stopped
@@ -46,6 +48,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
   worker:
     build: ./backend
     restart: unless-stopped
@@ -59,6 +62,7 @@ services:
       redis:
         condition: service_healthy
     command: celery -A celery_app worker --loglevel=info
+
   beat:
     build: ./backend
     restart: unless-stopped
@@ -73,6 +77,20 @@ services:
         condition: service_healthy
     command: celery -A celery_app beat --loglevel=info
 
+  caddy:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
 volumes:
   postgres_data:
   redis_data:
+  caddy_data:
+  caddy_config:
