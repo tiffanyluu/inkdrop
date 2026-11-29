@@ -175,7 +175,7 @@ export default function Library() {
       <div className="px-5 py-16 text-center">
         <h1 className="text-2xl font-bold tracking-tight">Library</h1>
         <p className="mt-3 text-stone-500">
-          You're not following anything yet.
+          You're not subscribed to anything yet.
         </p>
         <Link
           to="/search"
