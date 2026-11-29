@@ -26,7 +26,7 @@ export default function UserMenu({ firstName, onLogout }: UserMenuProps) {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-1 w-48 rounded-xl border border-stone-200 bg-white py-1 shadow-[0_12px_32px_rgba(24,24,27,0.12)]">
+        <div className="absolute right-0 z-50 mt-1 w-26 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-[0_12px_32px_rgba(24,24,27,0.12)]">
           <button
             onClick={() => {
               setOpen(false);
