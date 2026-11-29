@@ -38,6 +38,19 @@ async def get_subscriptions(pool: Pool, user_row_id: int) -> list[Record]:
         return await subscriptions_db.list_subscriptions(conn, user_row_id)
 
 
+async def get_subscription(
+    pool: Pool, user_row_id: int, subscription_public_id: UUID
+) -> Record:
+    async with pool.acquire() as conn:
+        subscription = await subscriptions_db.get_subscription(
+            conn, user_row_id, subscription_public_id
+        )
+
+    if subscription is None:
+        raise SubscriptionNotFoundError("Subscription was not found")
+    return subscription
+
+
 async def update_subscription(
     pool: Pool,
     user_row_id: int,
@@ -64,3 +77,17 @@ async def remove_subscription(
 
     if val is None:
         raise SubscriptionNotFoundError("Subscription was not found")
+
+
+async def get_subscribed_sources(
+    pool: Pool, user_row_id: int, source_ids: list[str]
+) -> set[tuple[str, str]]:
+    async with pool.acquire() as conn:
+        rows = await subscriptions_db.list_subscribed_sources(
+            conn, user_row_id, source_ids
+        )
+
+    subscribed_sources = set()
+    for row in rows:
+        subscribed_sources.add((row["source_id"], row["source_type"]))
+    return subscribed_sources

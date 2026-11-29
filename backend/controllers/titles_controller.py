@@ -43,12 +43,15 @@ async def search_titles(
         athrea_client.search(query),
     )
 
-    normalized_mangadex_names = [normalize_name(result.name) for result in mangadex_results]
+    normalized_mangadex_names = [
+        normalize_name(result.name) for result in mangadex_results
+    ]
 
     for result in athrea_results:
         if normalize_name(result.name) in normalized_mangadex_names:
             series = await athrea_client.get_series(result.source_id)
             result.authors = series.authors
+            result.alt_titles = series.alt_titles
 
     groups = []
     for result in mangadex_results:
@@ -60,6 +63,10 @@ async def search_titles(
         if athrea_result.authors is not None:
             for author in athrea_result.authors:
                 athrea_authors.append(normalize_author(author))
+        athrea_alt_titles = []
+        if athrea_result.alt_titles is not None:
+            for title in athrea_result.alt_titles:
+                athrea_alt_titles.append(normalize_name(title))
 
         matching_group = None
         for group in groups:
@@ -68,11 +75,14 @@ async def search_titles(
                 continue
             if normalize_name(mangadex_result.name) != athrea_name:
                 continue
-            if mangadex_result.authors is None:
-                continue
-            for author in mangadex_result.authors:
-                if normalize_author(author) in athrea_authors:
-                    matching_group = group
+            if mangadex_result.authors is not None:
+                for author in mangadex_result.authors:
+                    if normalize_author(author) in athrea_authors:
+                        matching_group = group
+            if mangadex_result.alt_titles is not None:
+                for title in mangadex_result.alt_titles:
+                    if normalize_name(title) in athrea_alt_titles:
+                        matching_group = group
             if matching_group is not None:
                 break
 
@@ -81,7 +91,61 @@ async def search_titles(
         else:
             matching_group.append(athrea_result)
 
-    return groups
+    normalized_query = normalize_name(query)
+    exact_matches = []
+    starts_with_matches = []
+    contains_matches = []
+    other_matches = []
+    for group in groups:
+        name = normalize_name(group[0].name)
+        if name == normalized_query:
+            exact_matches.append(group)
+        elif name.startswith(normalized_query):
+            starts_with_matches.append(group)
+        elif normalized_query in name:
+            contains_matches.append(group)
+        else:
+            other_matches.append(group)
+
+    return exact_matches + starts_with_matches + contains_matches + other_matches
+
+
+async def fetch_source_info(
+    mangadex_client: MangadexClient,
+    athrea_client: AthreaClient,
+    source: TitleSource,
+) -> tuple[str, str, str | None, str | None, Decimal | None, datetime | None]:
+    if source.source_type == "MANGADEX":
+        manga, chapters = await asyncio.gather(
+            mangadex_client.get_manga(source.source_id),
+            mangadex_client.get_chapters(source.source_id),
+        )
+        title_status = (
+            manga.attributes.status.upper()
+            if manga.attributes.status != "cancelled"
+            else "CANCELED"
+        )
+        latest_free_chapter, latest_free_chapter_datetime = (
+            get_latest_available_chapter_info(chapters)
+        )
+        return (
+            manga.attributes.display_title,
+            title_status,
+            manga.cover_url,
+            manga.attributes.display_description,
+            latest_free_chapter,
+            latest_free_chapter_datetime,
+        )
+
+    series = await athrea_client.get_series(source.source_id)
+    return (
+        series.name,
+        series.status.upper(),
+        series.cover_url,
+        series.description,
+        series.latest_free_chapter,
+        series.latest_free_chapter_datetime,
+    )
 
 
 async def add_title(
@@ -102,29 +166,29 @@ async def add_title(
             else:
                 title_row_id = row["row_id"]
 
-    for source in new_sources:
-        if source.source_type == "MANGADEX":
-            manga = await mangadex_client.get_manga(source.source_id)
-            chapters = await mangadex_client.get_chapters(source.source_id)
-            title_name = manga.attributes.display_title
-            title_status = (
-                manga.attributes.status.upper()
-                if manga.attributes.status != "cancelled"
-                else "CANCELED"
-            )
-            cover_url = manga.cover_url
-            description = manga.attributes.display_description
-            latest_free_chapter, latest_free_chapter_datetime = (
-                get_latest_available_chapter_info(chapters)
-            )
-        else:
-            series = await athrea_client.get_series(source.source_id)
-            title_name = series.name
-            title_status = series.status.upper()
-            cover_url = series.cover_url
-            description = series.description
-            latest_free_chapter = series.latest_free_chapter
-            latest_free_chapter_datetime = series.latest_free_chapter_datetime
+    source_infos = await asyncio.gather(
+        *[
+            fetch_source_info(mangadex_client, athrea_client, source)
+            for source in new_sources
+        ]
+    )
+
+    athrea_info = None
+    for source, source_info in zip(new_sources, source_infos):
+        if source.source_type == "ATHREA":
+            athrea_info = source_info
+
+    for source, source_info in zip(new_sources, source_infos):
+        (
+            title_name,
+            title_status,
+            cover_url,
+            description,
+            latest_free_chapter,
+            latest_free_chapter_datetime,
+        ) = source_info
+        if athrea_info is not None:
+            title_name, title_status, cover_url, description, _, _ = athrea_info
 
         try:
             async with pool.acquire() as conn:
@@ -201,5 +265,15 @@ async def sync_chapters(
                 await subscriptions_db.update_latest_notified_chapter(
                     conn, title_source["title_row_id"], latest_free_chapter
                 )
+
+        if source_type == "ATHREA":
+            await titles_db.update_title_metadata(
+                conn,
+                title_source["title_row_id"],
+                series.name,
+                series.status.upper(),
+                series.cover_url,
+                series.description,
+            )
 
         await titles_db.update_last_checked_datetime(conn, source_id, source_type)

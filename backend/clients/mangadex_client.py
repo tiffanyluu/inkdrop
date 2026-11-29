@@ -46,11 +46,19 @@ class MangadexClient:
             for r in manga.relationships:
                 if r.type == "author" and r.attributes is not None:
                     author_results.append(r.attributes["name"])
+
+            alt_title_results = []
+            for title in manga.attributes.title.values():
+                alt_title_results.append(title)
+            for titles in manga.attributes.alt_titles:
+                for title in titles.values():
+                    alt_title_results.append(title)
             search_results.append(
                 StandardizedSource(
                     name=manga.attributes.display_title,
                     cover_url=manga.cover_url,
                     authors=author_results,
+                    alt_titles=alt_title_results,
                     source_id=manga.id,
                     source_type="MANGADEX",
                 )

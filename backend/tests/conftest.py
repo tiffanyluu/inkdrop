@@ -66,16 +66,20 @@ class FakeAthreaClient:
         self.latest_free_chapter = Decimal("31")
         self.search_results = []
         self.authors = ["Venus Author"]
+        self.alt_titles = []
+        self.name = "Possessing My Venus"
+        self.status = "Ongoing"
 
     async def search(self, query: str):
         return self.search_results
 
     async def get_series(self, slug: str) -> AthreaSeries:
         return AthreaSeries(
-            name="Possessing My Venus",
+            name=self.name,
             cover_url="https://athreascans.com/cover.png",
             authors=self.authors,
-            status="Ongoing",
+            alt_titles=self.alt_titles,
+            status=self.status,
             description="A description",
             latest_free_chapter=self.latest_free_chapter,
             latest_free_chapter_datetime=datetime(2026, 9, 27, tzinfo=timezone.utc),

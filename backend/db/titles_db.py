@@ -24,6 +24,28 @@ async def create_title(
     )
 
 
+async def update_title_metadata(
+    conn: Connection,
+    title_row_id: int,
+    name: str,
+    status: str,
+    cover_url: str | None,
+    description: str | None,
+) -> None:
+    await conn.execute(
+        """
+        UPDATE titles
+        SET title_name = $1, title_status = $2, cover_url = $3, description = $4
+        WHERE row_id = $5
+        """,
+        name,
+        status,
+        cover_url,
+        description,
+        title_row_id,
+    )
+
+
 async def create_title_source(
     conn: Connection,
     title_row_id: int,

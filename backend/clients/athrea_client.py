@@ -58,6 +58,7 @@ class AthreaClient:
 
         status = None
         author_results = []
+        alt_title_results = []
         for row in soup.select("table.infotable tr"):
             cells = row.select("td")
             if cells[0].text.strip() == "Status":
@@ -65,6 +66,9 @@ class AthreaClient:
             elif cells[0].text.strip() == "Author":
                 for name in cells[1].text.split(","):
                     author_results.append(name.strip())
+            elif cells[0].text.strip() == "Alternative":
+                for title in cells[1].text.split(","):
+                    alt_title_results.append(title.strip())
 
         latest_free_chapter = None
         latest_free_chapter_datetime = None
@@ -83,6 +87,7 @@ class AthreaClient:
             name=soup.select_one("h1.entry-title").text.strip(),
             cover_url=soup.select_one("div.thumb img")["src"],
             authors=author_results,
+            alt_titles=alt_title_results,
             status=status,
             description=soup.select_one("div.entry-content").text.strip(),
             latest_free_chapter=latest_free_chapter,

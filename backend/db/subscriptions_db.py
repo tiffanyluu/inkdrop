@@ -9,8 +9,8 @@ async def create_subscription(
 ) -> UUID:
     return await conn.fetchval(
         """
-        INSERT INTO subscriptions (user_row_id, title_row_id, latest_notified_chapter)
-        SELECT $1, $2, MAX(title_sources.latest_free_chapter)
+        INSERT INTO subscriptions (user_row_id, title_row_id, latest_read_chapter, latest_notified_chapter)
+        SELECT $1, $2, MAX(title_sources.latest_free_chapter), MAX(title_sources.latest_free_chapter)
         FROM title_sources
         WHERE title_sources.title_row_id = $2 
         RETURNING subscription_public_id
@@ -59,6 +59,36 @@ async def list_subscriptions(conn: Connection, user_row_id: int) -> list[Record]
             t.title_name ASC
         """,
         user_row_id,
+    )
+
+
+async def get_subscription(
+    conn: Connection, user_row_id: int, subscription_public_id: UUID
+) -> Record | None:
+    return await conn.fetchrow(
+        """
+        SELECT
+            s.subscription_public_id,
+            t.title_public_id,
+            t.title_name,
+            t.cover_url,
+            t.title_status,
+            t.description,
+            s.latest_read_chapter,
+            s.read_url,
+            MAX(ts.latest_free_chapter) AS latest_free_chapter,
+            COALESCE(
+                MAX(ts.latest_free_chapter) > COALESCE(s.latest_read_chapter, 0),
+                false
+            ) AS has_new_chapter
+        FROM subscriptions s
+        JOIN titles t ON s.title_row_id = t.row_id
+        JOIN title_sources ts ON t.row_id = ts.title_row_id
+        WHERE s.user_row_id = $1 AND s.subscription_public_id = $2
+        GROUP BY t.row_id, s.row_id
+        """,
+        user_row_id,
+        subscription_public_id,
     )
 
 
@@ -111,4 +141,19 @@ async def update_latest_notified_chapter(
         """,
         title_row_id,
         latest_notified_chapter,
+    )
+
+
+async def list_subscribed_sources(
+    conn: Connection, user_row_id: int, source_ids: list[str]
+) -> list[Record]:
+    return await conn.fetch(
+        """
+        SELECT ts.source_id, ts.source_type
+        FROM title_sources ts
+        JOIN subscriptions s ON s.title_row_id = ts.title_row_id
+        WHERE s.user_row_id = $1 AND ts.source_id = ANY($2::text[])
+        """,
+        user_row_id,
+        source_ids,
     )
