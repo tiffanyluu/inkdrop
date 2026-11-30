@@ -57,9 +57,7 @@ async def search_titles(
             if result.source_type == "ATHREA":
                 display_result = result
             sources.append(
-                TitleSource(
-                    source_id=result.source_id, source_type=result.source_type
-                )
+                TitleSource(source_id=result.source_id, source_type=result.source_type)
             )
             if (result.source_id, result.source_type) in subscribed_sources:
                 subscribed = True

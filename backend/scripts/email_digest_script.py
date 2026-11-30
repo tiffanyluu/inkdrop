@@ -21,7 +21,9 @@ def build_cover_html(cover_url: str | None) -> str:
     return f'<img src="{src}" width="48" height="68" alt="" style="display:block;width:48px;height:68px;border-radius:6px;object-fit:cover">'
 
 
-def build_digest_html(first_name: str, notifications: list, unsubscribe_url: str) -> str:
+def build_digest_html(
+    first_name: str, notifications: list, unsubscribe_url: str
+) -> str:
     html = f"""
     <div style="background:#faf8f5;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1c1917">
       <div style="max-width:480px;margin:0 auto">
