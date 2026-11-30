@@ -28,7 +28,6 @@ export default function Library() {
     localStorage.setItem("libraryListCollapsed", String(!listCollapsed));
   };
 
-  // Drag the list's right edge: 250px to 480px wide; dragging below 250px collapses it.
   const handleResizeStart = (event: React.PointerEvent) => {
     event.preventDefault();
     const containerLeft =
@@ -112,7 +111,6 @@ export default function Library() {
   const firstSubscription =
     newChapterSubscriptions[0] ?? caughtUpSubscriptions[0];
 
-  // On desktop, open the first series instead of showing an empty panel.
   useEffect(() => {
     if (
       subscriptionPublicId === undefined &&

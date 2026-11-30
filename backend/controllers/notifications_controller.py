@@ -2,8 +2,8 @@ from uuid import UUID
 
 from asyncpg import Pool, Record
 
-from exceptions import NotificationNotFoundError
 from db import notifications_db
+from exceptions import NotificationNotFoundError
 
 
 async def get_notifications(

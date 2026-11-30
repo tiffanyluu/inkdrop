@@ -2,13 +2,13 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
-from exceptions import NotificationNotFoundError
-from controllers import notifications_controller
-from dependencies import CurrentUser, DbPool
-
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
+
+from controllers import notifications_controller
+from dependencies import CurrentUser, DbPool
+from exceptions import NotificationNotFoundError
 
 router = APIRouter(prefix="/notifications")
 

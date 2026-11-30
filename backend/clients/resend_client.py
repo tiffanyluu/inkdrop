@@ -1,6 +1,7 @@
-from exceptions import EmailError, EmailTemporaryError
 import resend
+
 from config import get_settings
+from exceptions import EmailError, EmailTemporaryError
 
 settings = get_settings()
 resend.api_key = settings.resend_api_key

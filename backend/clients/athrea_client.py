@@ -1,11 +1,11 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
-from httpx import AsyncClient, HTTPStatusError, RequestError, Timeout, TimeoutException
 from bs4 import BeautifulSoup
+from httpx import AsyncClient, HTTPStatusError, RequestError, Timeout, TimeoutException
 
-from models import StandardizedSource, AthreaSeries
 from exceptions import AthreaError, AthreaNotFoundError
+from models import AthreaSeries, StandardizedSource
 
 
 class AthreaClient:
@@ -78,7 +78,7 @@ class AthreaClient:
                 latest_free_chapter = Decimal(li["data-num"])
                 latest_free_chapter_datetime = datetime.strptime(
                     li.select_one("span.chapterdate").text.strip(), "%B %d, %Y"
-                ).replace(tzinfo=timezone.utc)
+                ).replace(tzinfo=UTC)
                 break
             if latest_paid_chapter is None:
                 latest_paid_chapter = Decimal(li["data-num"])

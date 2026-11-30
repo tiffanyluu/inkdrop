@@ -1,13 +1,15 @@
 import asyncio
 import logging
-from asyncpg import create_pool
-from exceptions import EmailTemporaryError, EmailError
-from db import notifications_db
-from config import APP_URL, get_settings
-from clients import send_email
-from itertools import groupby
 from html import escape
+from itertools import groupby
 from urllib.parse import quote
+
+from asyncpg import create_pool
+
+from clients import send_email
+from config import APP_URL, get_settings
+from db import notifications_db
+from exceptions import EmailError, EmailTemporaryError
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +108,7 @@ async def send_email_digest():
                     "Failed to send email to %s: %s", notifications[0]["email"], e
                 )
                 failure += 1
-            except Exception as e:
+            except Exception:
                 logger.exception(
                     "Unexpected error emailing %s",
                     notifications[0]["email"],

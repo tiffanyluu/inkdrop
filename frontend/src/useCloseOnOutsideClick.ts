@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
 
-// While `open` is true, call `onClose` when the user clicks outside `ref` or presses Escape.
 export function useCloseOnOutsideClick(
   ref: RefObject<HTMLElement | null>,
   open: boolean,

@@ -78,7 +78,7 @@ async def test_sync_site_behind_creates_no_notification(
     )
     assert await count_notifications(pool, user_row_id) == 0
 
-    athrea_client.latest_free_chapter = Decimal("32")
+    athrea_client.latest_free_chapter = Decimal(32)
     await titles_controller.sync_chapters(
         pool, mangadex_client, athrea_client, "possessing-my-venus", "ATHREA"
     )

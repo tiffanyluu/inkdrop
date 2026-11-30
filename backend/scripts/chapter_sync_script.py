@@ -1,16 +1,18 @@
 import asyncio
 import logging
+
 from asyncpg import create_pool
+
+from clients import AthreaClient, MangadexClient
+from config import get_settings
+from controllers import titles_controller
+from db import titles_db
 from exceptions import (
     AthreaError,
     AthreaNotFoundError,
     MangadexError,
     MangadexNotFoundError,
 )
-from controllers import titles_controller
-from db import titles_db
-from config import get_settings
-from clients import AthreaClient, MangadexClient
 
 logger = logging.getLogger(__name__)
 

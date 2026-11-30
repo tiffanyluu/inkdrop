@@ -2,20 +2,19 @@ from contextlib import asynccontextmanager
 
 from asyncpg import create_pool
 from fastapi import FastAPI
+from redis.asyncio import Redis
 
-from clients import AthreaClient, MangadexClient, CoversClient
+from clients import AthreaClient, CoversClient, MangadexClient
 from config import get_settings
 from dependencies import DbPool
 from routes import (
     auth_routes,
-    subscriptions_routes,
-    titles_routes,
-    notifications_routes,
     covers_routes,
     email_routes,
+    notifications_routes,
+    subscriptions_routes,
+    titles_routes,
 )
-
-from redis.asyncio import Redis
 
 
 @asynccontextmanager

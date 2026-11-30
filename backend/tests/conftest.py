@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
@@ -9,7 +9,6 @@ from redis.asyncio import Redis
 from config import get_settings
 from main import app
 from models import AthreaSeries, ChapterFeed, Manga
-
 
 settings = get_settings()
 TEST_DATABASE_URL = str(settings.database_url).replace("/inkdrop?", "/inkdrop_test?")
@@ -63,7 +62,7 @@ class FakeMangadexClient:
 
 class FakeAthreaClient:
     def __init__(self):
-        self.latest_free_chapter = Decimal("31")
+        self.latest_free_chapter = Decimal(31)
         self.search_results = []
         self.authors = ["Venus Author"]
         self.alt_titles = []
@@ -82,8 +81,8 @@ class FakeAthreaClient:
             status=self.status,
             description="A description",
             latest_free_chapter=self.latest_free_chapter,
-            latest_free_chapter_datetime=datetime(2026, 9, 27, tzinfo=timezone.utc),
-            latest_paid_chapter=Decimal("35"),
+            latest_free_chapter_datetime=datetime(2026, 9, 27, tzinfo=UTC),
+            latest_paid_chapter=Decimal(35),
         )
 
 

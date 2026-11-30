@@ -1,7 +1,8 @@
 from typing import Annotated
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from urllib.parse import urlparse
+
 from clients import CoversClient
 from dependencies import get_covers_client
 from exceptions import CoverError, CoverNotFoundError

@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { NotificationItem } from "./types";
 
-// Shows an Undo row in place of the deleted notification, then deletes it for real after 5 seconds unless the user clicks Undo.
 export function useDeleteNotification(
   setNotifications: Dispatch<SetStateAction<NotificationItem[] | null>>,
   onSeen: () => void,

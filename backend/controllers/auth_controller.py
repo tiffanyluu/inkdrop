@@ -1,12 +1,12 @@
 import asyncio
 import secrets
+from datetime import timedelta
 from html import escape
-from datetime import UTC, datetime, timedelta
 
 from asyncpg import Pool, Record, UniqueViolationError
 from pwdlib import PasswordHash
-
 from redis.asyncio import Redis
+
 import utils
 from clients import send_email
 from config import APP_URL

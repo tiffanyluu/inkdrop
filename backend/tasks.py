@@ -1,6 +1,7 @@
 import asyncio
-from scripts import sync_all_chapters, send_email_digest
+
 from celery_app import app
+from scripts import send_email_digest, sync_all_chapters
 
 
 @app.task

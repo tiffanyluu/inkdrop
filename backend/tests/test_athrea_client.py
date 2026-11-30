@@ -1,5 +1,6 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
 
 from clients import AthreaClient
 
@@ -7,8 +8,10 @@ from clients import AthreaClient
 async def test_search():
     client = AthreaClient()
 
+    html = Path("tests/html/athrea_search.html").read_text()
+
     async def fake_get(path, params=None):
-        return open("tests/html/athrea_search.html").read()
+        return html
 
     client._get = fake_get
     search_results = await client.search("venus")
@@ -23,8 +26,10 @@ async def test_search():
 async def test_get_series():
     client = AthreaClient()
 
+    html = Path("tests/html/athrea_series.html").read_text()
+
     async def fake_get(path, params=None):
-        return open("tests/html/athrea_series.html").read()
+        return html
 
     client._get = fake_get
     series = await client.get_series("possessing-my-venus")
@@ -32,8 +37,8 @@ async def test_get_series():
 
     assert series.name == "Possessing My Venus"
     assert series.status == "Ongoing"
-    assert series.latest_free_chapter == Decimal("31")
+    assert series.latest_free_chapter == Decimal(31)
     assert series.latest_free_chapter_datetime == datetime(
-        2026, 9, 27, tzinfo=timezone.utc
+        2026, 9, 27, tzinfo=UTC
     )
-    assert series.latest_paid_chapter == Decimal("35")
+    assert series.latest_paid_chapter == Decimal(35)

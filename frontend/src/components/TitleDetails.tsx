@@ -62,6 +62,7 @@ export default function TitleDetails({
 
   useEffect(() => {
     loadSubscription();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useCloseOnOutsideClick(moreRef, moreOpen, () => setMoreOpen(false));
@@ -124,7 +125,6 @@ export default function TitleDetails({
     }
   };
 
-  // Average the cover's colors into one faint tint for the panel background.
   const handleGlowLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
     try {
       const canvas = document.createElement("canvas");
@@ -238,7 +238,6 @@ export default function TitleDetails({
       ? null
       : Number(subscription.latest_free_chapter);
 
-  // + goes to the chapter after the one you're on, but never past the latest one out.
   let nextChapter = readChapter === null ? 1 : Math.floor(readChapter) + 1;
   if (latestChapter !== null && nextChapter > latestChapter) {
     nextChapter = latestChapter;

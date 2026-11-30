@@ -1,9 +1,11 @@
 from typing import Annotated
+
 from asyncpg import Pool, Record
 from fastapi import Cookie, Depends, HTTPException, Request
 from redis.asyncio import Redis
+
 import utils
-from clients import AthreaClient, MangadexClient, CoversClient
+from clients import AthreaClient, CoversClient, MangadexClient
 from db import sessions_db, users_db
 
 
