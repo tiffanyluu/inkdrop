@@ -51,8 +51,7 @@ async def set_email_digest_enabled(
         SET email_digest_enabled_datetime = CASE
                 WHEN $2 THEN COALESCE(email_digest_enabled_datetime, now())
                 ELSE NULL
-            END,
-            modified_datetime = now()
+            END
         WHERE row_id = $1
         """,
         user_row_id,
@@ -64,7 +63,7 @@ async def unsubscribe_by_token(conn: Connection, unsubscribe_token: UUID) -> int
     return await conn.fetchval(
         """
         UPDATE users
-        SET email_digest_enabled_datetime = NULL, modified_datetime = now()
+        SET email_digest_enabled_datetime = NULL
         WHERE unsubscribe_token = $1
         RETURNING row_id
         """,
