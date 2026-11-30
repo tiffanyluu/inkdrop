@@ -12,6 +12,7 @@ from routes import (
     titles_routes,
     notifications_routes,
     covers_routes,
+    email_routes,
 )
 
 from redis.asyncio import Redis
@@ -42,6 +43,7 @@ app.include_router(auth_routes.router)
 app.include_router(subscriptions_routes.router)
 app.include_router(notifications_routes.router)
 app.include_router(covers_routes.router)
+app.include_router(email_routes.router)
 
 
 @app.get("/health")

@@ -48,3 +48,7 @@ class CoverError(Exception):
 
 class CoverNotFoundError(Exception):
     pass
+
+
+class UnsubscribeTokenNotFoundError(Exception):
+    pass

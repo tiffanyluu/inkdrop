@@ -199,7 +199,9 @@ CREATE TABLE public.users (
     email character varying(255) NOT NULL,
     password_hash character varying(255) NOT NULL,
     create_datetime timestamp with time zone DEFAULT now() NOT NULL,
-    modified_datetime timestamp with time zone
+    modified_datetime timestamp with time zone,
+    email_digest_enabled_datetime timestamp with time zone DEFAULT now(),
+    unsubscribe_token uuid DEFAULT gen_random_uuid() NOT NULL
 );
 
 
@@ -311,6 +313,14 @@ ALTER TABLE ONLY public.titles
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_pkey PRIMARY KEY (row_id);
+
+
+--
+-- Name: users users_unsubscribe_token_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_unsubscribe_token_key UNIQUE (unsubscribe_token);
 
 
 --
@@ -432,4 +442,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('20261121025829'),
     ('20261121030229'),
     ('20261123002736'),
-    ('20261123035914');
+    ('20261123035914'),
+    ('20261130004513');

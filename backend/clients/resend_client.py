@@ -6,13 +6,14 @@ settings = get_settings()
 resend.api_key = settings.resend_api_key
 
 
-async def send_email(to: str, subject: str, html: str) -> None:
+async def send_email(to: str, subject: str, html: str, headers: dict[str, str]) -> None:
     try:
         params: resend.Emails.SendParams = {
             "from": "Inkdrop <notifications@myinkdrop.com>",
             "to": [to],
             "subject": subject,
             "html": html,
+            "headers": headers,
         }
         await resend.Emails.send_async(params)
     except resend.exceptions.ResendError as e:

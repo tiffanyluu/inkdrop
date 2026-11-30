@@ -81,12 +81,13 @@ async def count_unseen_notifications(conn: Connection, user_row_id: int) -> int:
 async def list_unemailed_notifications(conn: Connection) -> list[Record]:
     return await conn.fetch(
         """
-        SELECT u.first_name, u.email, t.title_name, n.chapter, 
+        SELECT u.first_name, u.email, u.unsubscribe_token, t.title_name, n.chapter, 
             n.row_id AS notification_row_id, u.row_id AS user_row_id
         FROM notifications n
         JOIN users u ON n.user_row_id = u.row_id
         JOIN titles t ON n.title_row_id = t.row_id
         WHERE n.emailed_datetime IS NULL AND n.seen_datetime IS NULL
+            AND n.create_datetime >= u.email_digest_enabled_datetime
         ORDER BY u.row_id, n.create_datetime
         """,
     )

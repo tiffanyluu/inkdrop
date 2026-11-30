@@ -10,6 +10,8 @@ from html import escape
 
 logger = logging.getLogger(__name__)
 
+APP_URL = "https://myinkdrop.com"
+
 
 async def send_email_digest():
     settings = get_settings()
@@ -28,6 +30,10 @@ async def send_email_digest():
                 html += f"<li>{escape(notification['title_name'])}: Chapter {notification['chapter']}</li>"
             html += "</ul>"
 
+            unsubscribe_token = notifications[0]["unsubscribe_token"]
+            unsubscribe_url = f"{APP_URL}/unsubscribe?token={unsubscribe_token}"
+            html += f'<p style="color:#78716c;font-size:12px">Don\'t want these emails? <a href="{unsubscribe_url}">Unsubscribe</a></p>'
+
             if len(notifications) == 1:
                 subject = "You have 1 new chapter!"
             else:
@@ -38,6 +44,10 @@ async def send_email_digest():
                     to=notifications[0]["email"],
                     subject=subject,
                     html=html,
+                    headers={
+                        "List-Unsubscribe": f"<{APP_URL}/api/email/unsubscribe?token={unsubscribe_token}>",
+                        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+                    },
                 )
                 success += 1
                 async with pool.acquire() as conn:

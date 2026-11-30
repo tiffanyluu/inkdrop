@@ -27,6 +27,7 @@ class UserResponse(BaseModel):
     email: EmailStr
     first_name: str
     last_name: str
+    email_digest_enabled: bool
 
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
@@ -40,6 +41,7 @@ async def create_user(user: SignupRequest, pool: DbPool) -> UserResponse:
             email=fetched_user["email"],
             first_name=fetched_user["first_name"],
             last_name=fetched_user["last_name"],
+            email_digest_enabled=fetched_user["email_digest_enabled"],
         )
     except EmailAlreadyExistsError as e:
         raise HTTPException(status_code=409, detail=str(e))
@@ -52,6 +54,7 @@ async def get_user(user: Annotated[Record, Depends(get_current_user)]) -> UserRe
         email=user["email"],
         first_name=user["first_name"],
         last_name=user["last_name"],
+        email_digest_enabled=user["email_digest_enabled"],
     )
 
 

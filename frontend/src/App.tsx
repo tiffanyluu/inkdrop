@@ -7,6 +7,7 @@ import UserMenu from "./components/UserMenu";
 import Search from "./pages/Search";
 import Library from "./pages/Library";
 import Notifications from "./pages/Notifications";
+import Unsubscribe from "./pages/Unsubscribe";
 import { Routes, Route, Link, useLocation } from "react-router";
 import type { UnseenCount, User } from "./types";
 
@@ -65,6 +66,26 @@ export default function App() {
     }
   };
 
+  const handleEmailDigestChange = async (emailDigestEnabled: boolean) => {
+    try {
+      const response = await fetch("/api/email/digest", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email_digest_enabled: emailDigestEnabled }),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      setUser((prev) =>
+        prev ? { ...prev, email_digest_enabled: emailDigestEnabled } : prev,
+      );
+    } catch {
+      window.alert("Couldn't update email settings. Try again.");
+    }
+  };
+
   const fetchUnseenCount = async () => {
     const response = await fetch("/api/notifications/unseen-count");
     if (!response.ok) {
@@ -88,6 +109,7 @@ export default function App() {
     location.pathname === "/" || location.pathname.startsWith("/library");
   const onSearch = location.pathname.startsWith("/search");
 
+  if (location.pathname === "/unsubscribe") return <Unsubscribe />;
   if (loading)
     return (
       <div className="splash" role="status" aria-label="Loading">
@@ -195,7 +217,12 @@ export default function App() {
             unseenCount={unseenCount}
             onSeen={fetchUnseenCount}
           />
-          <UserMenu firstName={user.first_name} onLogout={handleLogout} />
+          <UserMenu
+            firstName={user.first_name}
+            emailDigestEnabled={user.email_digest_enabled}
+            onEmailDigestChange={handleEmailDigestChange}
+            onLogout={handleLogout}
+          />
         </div>
       </header>
 
