@@ -38,7 +38,5 @@ async def test_get_series():
     assert series.name == "Possessing My Venus"
     assert series.status == "Ongoing"
     assert series.latest_free_chapter == Decimal(31)
-    assert series.latest_free_chapter_datetime == datetime(
-        2026, 9, 27, tzinfo=UTC
-    )
+    assert series.latest_free_chapter_datetime == datetime(2026, 9, 27, tzinfo=UTC)
     assert series.latest_paid_chapter == Decimal(35)

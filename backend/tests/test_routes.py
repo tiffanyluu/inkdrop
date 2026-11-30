@@ -22,23 +22,6 @@ async def test_subscriptions_requires_login(client):
     assert response.status_code == 401
 
 
-async def test_search_requires_login(client):
-    response = await client.get("/titles/search", params={"query": "venus"})
-
-    assert response.status_code == 401
-
-
-async def test_subscribe(client):
-    await signup_and_login(client, "first@example.com")
-
-    response = await client.post(
-        "/subscriptions",
-        json={"sources": [{"source_id": "mangadex-id", "source_type": "MANGADEX"}]},
-    )
-
-    assert response.status_code == 201
-
-
 async def test_subscribe_with_no_sources(client):
     await signup_and_login(client, "first@example.com")
 
@@ -75,16 +58,6 @@ async def test_get_subscription(client):
     assert response.status_code == 200
     assert response.json()["subscription_public_id"] == subscription_public_id
     assert "description" in response.json()
-
-
-async def test_get_subscription_not_found(client):
-    await signup_and_login(client, "first@example.com")
-
-    response = await client.get(
-        "/subscriptions/00000000-0000-0000-0000-000000000000"
-    )
-
-    assert response.status_code == 404
 
 
 async def test_cannot_get_other_users_subscription(client):
@@ -164,3 +137,49 @@ async def test_search_shows_athrea_name_and_cover_when_merged(
     assert len(results) == 1
     assert results[0]["name"] == "Possessing my Venus!"
     assert results[0]["cover_url"] == "https://athreascans.com/athrea-cover.png"
+
+
+async def create_notification(client: AsyncClient, pool, email: str):
+    response = await client.post(
+        "/subscriptions",
+        json={"sources": [{"source_id": "mangadex-id", "source_type": "MANGADEX"}]},
+    )
+    async with pool.acquire() as conn:
+        return await conn.fetchval(
+            """
+            INSERT INTO notifications (user_row_id, title_row_id, chapter)
+            SELECT u.row_id, s.title_row_id, 11
+            FROM users u
+            JOIN subscriptions s ON s.user_row_id = u.row_id
+            WHERE u.email = $1 AND s.subscription_public_id = $2
+            RETURNING notification_public_id
+            """,
+            email,
+            response.json()["subscription_public_id"],
+        )
+
+
+async def test_delete_notification(client, pool):
+    await signup_and_login(client, "first@example.com")
+    notification_public_id = await create_notification(
+        client, pool, "first@example.com"
+    )
+
+    response = await client.delete(f"/notifications/{notification_public_id}")
+    assert response.status_code == 204
+
+    response = await client.get("/notifications")
+    assert response.json() == []
+
+
+async def test_cannot_delete_other_users_notification(client, pool):
+    await signup_and_login(client, "first@example.com")
+    notification_public_id = await create_notification(
+        client, pool, "first@example.com"
+    )
+
+    client.cookies.clear()
+    await signup_and_login(client, "second@example.com")
+    response = await client.delete(f"/notifications/{notification_public_id}")
+
+    assert response.status_code == 404

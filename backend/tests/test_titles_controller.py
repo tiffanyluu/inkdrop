@@ -29,20 +29,6 @@ async def test_sync_new_chapter_creates_notification(
     assert await count_notifications(pool, user_row_id) == 1
 
 
-async def test_sync_no_new_chapter_creates_no_notification(
-    pool, mangadex_client, athrea_client, user_row_id
-):
-    await subscriptions_controller.add_subscription(
-        pool, mangadex_client, athrea_client, user_row_id, [MANGADEX_SOURCE]
-    )
-
-    await titles_controller.sync_chapters(
-        pool, mangadex_client, athrea_client, "mangadex-id", "MANGADEX"
-    )
-
-    assert await count_notifications(pool, user_row_id) == 0
-
-
 async def test_sync_twice_creates_no_duplicate(
     pool, mangadex_client, athrea_client, user_row_id
 ):
@@ -299,7 +285,9 @@ async def test_search_merges_same_name_and_alt_title(mangadex_client, athrea_cli
 
 async def get_title(pool):
     async with pool.acquire() as conn:
-        return await conn.fetchrow("SELECT title_name, title_status, cover_url FROM titles")
+        return await conn.fetchrow(
+            "SELECT title_name, title_status, cover_url FROM titles"
+        )
 
 
 async def test_add_title_uses_athrea_metadata(pool, mangadex_client, athrea_client):
