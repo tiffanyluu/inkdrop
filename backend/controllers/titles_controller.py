@@ -209,8 +209,12 @@ async def add_title(
                 row = await titles_db.get_title_by_source(
                     conn, source.source_id, source.source_type
                 )
+            if row is None:
+                raise
             title_row_id = row["row_id"]
 
+    if title_row_id is None:
+        raise ValueError("At least one source is required")
     return title_row_id
 
 

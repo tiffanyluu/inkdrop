@@ -1,11 +1,25 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from httpx import AsyncClient, HTTPStatusError, RequestError, Timeout, TimeoutException
 
 from exceptions import AthreaError, AthreaNotFoundError
 from models import AthreaSeries, StandardizedSource
+
+
+def select_tag(tag: Tag, selector: str) -> Tag:
+    found = tag.select_one(selector)
+    if found is None:
+        raise AthreaError(f"Athrea page layout changed: {selector} not found")
+    return found
+
+
+def get_attribute(tag: Tag, attribute: str) -> str:
+    value = tag.get(attribute)
+    if value is None:
+        raise AthreaError(f"Athrea page layout changed: {attribute} not found")
+    return str(value)
 
 
 class AthreaClient:
@@ -43,10 +57,10 @@ class AthreaClient:
         for a in soup.select("div.bsx > a"):
             search_results.append(
                 StandardizedSource(
-                    name=a["title"],
-                    cover_url=a.select_one("img")["src"],
+                    name=get_attribute(a, "title"),
+                    cover_url=get_attribute(select_tag(a, "img"), "src"),
                     authors=None,
-                    source_id=a["href"].rstrip("/").split("/")[-1],
+                    source_id=get_attribute(a, "href").rstrip("/").split("/")[-1],
                     source_type="ATHREA",
                 )
             )
@@ -74,22 +88,26 @@ class AthreaClient:
         latest_free_chapter_datetime = None
         latest_paid_chapter = None
         for li in soup.select("#chapterlist li"):
-            if li.select_one("a").has_attr("href"):
-                latest_free_chapter = Decimal(li["data-num"])
+            chapter = Decimal(get_attribute(li, "data-num"))
+            if select_tag(li, "a").has_attr("href"):
+                latest_free_chapter = chapter
                 latest_free_chapter_datetime = datetime.strptime(
-                    li.select_one("span.chapterdate").text.strip(), "%B %d, %Y"
+                    select_tag(li, "span.chapterdate").text.strip(), "%B %d, %Y"
                 ).replace(tzinfo=UTC)
                 break
             if latest_paid_chapter is None:
-                latest_paid_chapter = Decimal(li["data-num"])
+                latest_paid_chapter = chapter
+
+        if status is None:
+            raise AthreaError("Athrea page layout changed: Status not found")
 
         return AthreaSeries(
-            name=soup.select_one("h1.entry-title").text.strip(),
-            cover_url=soup.select_one("div.thumb img")["src"],
+            name=select_tag(soup, "h1.entry-title").text.strip(),
+            cover_url=get_attribute(select_tag(soup, "div.thumb img"), "src"),
             authors=author_results,
             alt_titles=alt_title_results,
             status=status,
-            description=soup.select_one("div.entry-content").text.strip(),
+            description=select_tag(soup, "div.entry-content").text.strip(),
             latest_free_chapter=latest_free_chapter,
             latest_free_chapter_datetime=latest_free_chapter_datetime,
             latest_paid_chapter=latest_paid_chapter,

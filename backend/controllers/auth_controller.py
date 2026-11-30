@@ -152,8 +152,12 @@ async def reset_password(pool: Pool, redis: Redis, token: str, password: str) ->
 
     hashed_password = await hash_password(password)
     async with pool.acquire() as conn:
-        await users_db.update_password(conn, user_row_id, hashed_password)
         user = await users_db.get_user_by_user_row_id(conn, user_row_id)
+        if user is None:
+            raise InvalidPasswordResetTokenError(
+                "This reset link is invalid or expired. Please request a new one."
+            )
+        await users_db.update_password(conn, user_row_id, hashed_password)
 
     await password_resets_db.delete_password_reset(redis, user_row_id, hashed_token)
     await sessions_db.delete_all_sessions(redis, user_row_id)

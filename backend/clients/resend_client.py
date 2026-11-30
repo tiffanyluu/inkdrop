@@ -1,4 +1,5 @@
 import resend
+from resend.exceptions import ResendError
 
 from config import get_settings
 from exceptions import EmailError, EmailTemporaryError
@@ -17,7 +18,7 @@ async def send_email(to: str, subject: str, html: str, headers: dict[str, str]) 
             "headers": headers,
         }
         await resend.Emails.send_async(params)
-    except resend.exceptions.ResendError as e:
+    except ResendError as e:
         status_code = int(e.code)
         if status_code == 429 or status_code >= 500:
             raise EmailTemporaryError(f"Resend error {status_code}: {e}")

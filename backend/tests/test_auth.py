@@ -18,7 +18,9 @@ def sent_emails(monkeypatch):
 
 
 def get_reset_token(email: dict) -> str:
-    return re.search(r"reset-password\?token=([\w-]+)", email["html"]).group(1)
+    match = re.search(r"reset-password\?token=([\w-]+)", email["html"])
+    assert match is not None
+    return match.group(1)
 
 
 async def test_login_locked_after_5_failed_attempts(client):
