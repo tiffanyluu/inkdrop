@@ -48,6 +48,9 @@ export default function App() {
     if (response.status === 401) {
       throw new Error("Invalid email or password");
     }
+    if (response.status === 429) {
+      throw new Error("Too many login attempts. Try again in 15 minutes.");
+    }
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }

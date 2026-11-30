@@ -8,7 +8,11 @@ from pydantic import BaseModel, EmailStr, Field
 
 from controllers import auth_controller
 from dependencies import DbPool, RedisClient, get_current_user
-from exceptions import EmailAlreadyExistsError, InvalidCredentialsError
+from exceptions import (
+    EmailAlreadyExistsError,
+    InvalidCredentialsError,
+    TooManyLoginAttemptsError,
+)
 
 router = APIRouter(prefix="/auth")
 
@@ -81,6 +85,8 @@ async def login_user(
         )
     except InvalidCredentialsError as e:
         raise HTTPException(status_code=401, detail=str(e))
+    except TooManyLoginAttemptsError as e:
+        raise HTTPException(status_code=429, detail=str(e))
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

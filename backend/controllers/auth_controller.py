@@ -7,8 +7,12 @@ from pwdlib import PasswordHash
 
 from redis.asyncio import Redis
 import utils
-from db import sessions_db, users_db
-from exceptions import EmailAlreadyExistsError, InvalidCredentialsError
+from db import login_attempts_db, sessions_db, users_db
+from exceptions import (
+    EmailAlreadyExistsError,
+    InvalidCredentialsError,
+    TooManyLoginAttemptsError,
+)
 
 password_hasher = PasswordHash.recommended()
 
@@ -47,14 +51,28 @@ async def login_user(
     session_duration: timedelta,
 ) -> str:
     email = email.lower()
+    failed_attempts = await login_attempts_db.get_failed_attempts(redis, email)
+    if failed_attempts >= 5:
+        raise TooManyLoginAttemptsError(
+            "Too many login attempts. Please try again in 15 minutes."
+        )
+
     async with pool.acquire() as conn:
         user = await users_db.get_user_by_email(conn, email)
     if not user:
+        await login_attempts_db.add_failed_attempt(
+            redis, email, timedelta(minutes=15)
+        )
         raise InvalidCredentialsError("Invalid email or password. Please try again.")
 
     is_password_verified = await verify_password(password, user["password_hash"])
     if not is_password_verified:
+        await login_attempts_db.add_failed_attempt(
+            redis, email, timedelta(minutes=15)
+        )
         raise InvalidCredentialsError("Invalid email or password. Please try again.")
+
+    await login_attempts_db.clear_failed_attempts(redis, email)
 
     token = secrets.token_urlsafe(32)
     hashed_token = utils.hash_token(token)

@@ -52,3 +52,7 @@ class CoverNotFoundError(Exception):
 
 class UnsubscribeTokenNotFoundError(Exception):
     pass
+
+
+class TooManyLoginAttemptsError(Exception):
+    pass
