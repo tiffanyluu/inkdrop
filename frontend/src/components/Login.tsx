@@ -2,9 +2,10 @@ import React, { useState } from "react";
 
 interface LoginProps {
   onLogin: (email: string, password: string) => Promise<void>;
+  onForgotPassword: () => void;
 }
 
-export default function Login({ onLogin }: LoginProps) {
+export default function Login({ onLogin, onForgotPassword }: LoginProps) {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
@@ -66,6 +67,13 @@ export default function Login({ onLogin }: LoginProps) {
           required
           className="mt-1.5 h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
+        <button
+          type="button"
+          onClick={onForgotPassword}
+          className="mt-2 text-sm text-stone-500 hover:text-stone-900 hover:underline"
+        >
+          Forgot password?
+        </button>
       </div>
       <button
         type="submit"

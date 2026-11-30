@@ -23,7 +23,7 @@ async def create_user(
 async def get_user_by_email(conn: Connection, email: str) -> Record | None:
     return await conn.fetchrow(
         """
-        SELECT row_id, password_hash
+        SELECT row_id, first_name, password_hash
         FROM users WHERE lower(email) = $1
         """,
         email,
@@ -68,4 +68,18 @@ async def unsubscribe_by_token(conn: Connection, unsubscribe_token: UUID) -> int
         RETURNING row_id
         """,
         unsubscribe_token,
+    )
+
+
+async def update_password(
+    conn: Connection, user_row_id: int, hashed_password: str
+) -> None:
+    await conn.execute(
+        """
+        UPDATE users
+        SET password_hash = $2
+        WHERE row_id = $1
+        """,
+        user_row_id,
+        hashed_password,
     )

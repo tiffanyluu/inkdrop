@@ -56,3 +56,11 @@ class UnsubscribeTokenNotFoundError(Exception):
 
 class TooManyLoginAttemptsError(Exception):
     pass
+
+
+class TooManyPasswordResetRequestsError(Exception):
+    pass
+
+
+class InvalidPasswordResetTokenError(Exception):
+    pass

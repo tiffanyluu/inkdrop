@@ -10,8 +10,12 @@ from controllers import auth_controller
 from dependencies import DbPool, RedisClient, get_current_user
 from exceptions import (
     EmailAlreadyExistsError,
+    EmailError,
+    EmailTemporaryError,
     InvalidCredentialsError,
+    InvalidPasswordResetTokenError,
     TooManyLoginAttemptsError,
+    TooManyPasswordResetRequestsError,
 )
 
 router = APIRouter(prefix="/auth")
@@ -102,3 +106,38 @@ async def logout_user(
         samesite="lax",
         secure=True,
     )
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+@router.post("/forgot-password", status_code=status.HTTP_204_NO_CONTENT)
+async def forgot_password(
+    request: ForgotPasswordRequest, pool: DbPool, redis: RedisClient
+) -> None:
+    try:
+        await auth_controller.request_password_reset(pool, redis, request.email)
+    except TooManyPasswordResetRequestsError as e:
+        raise HTTPException(status_code=429, detail=str(e))
+    except EmailTemporaryError, EmailError:
+        raise HTTPException(
+            status_code=502, detail="Couldn't send the reset email. Please try again."
+        )
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    password: str = Field(min_length=8)
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+async def reset_password(
+    request: ResetPasswordRequest, pool: DbPool, redis: RedisClient
+) -> None:
+    try:
+        await auth_controller.reset_password(
+            pool, redis, request.token, request.password
+        )
+    except InvalidPasswordResetTokenError as e:
+        raise HTTPException(status_code=400, detail=str(e))

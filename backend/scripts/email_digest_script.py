@@ -3,15 +3,13 @@ import logging
 from asyncpg import create_pool
 from exceptions import EmailTemporaryError, EmailError
 from db import notifications_db
-from config import get_settings
+from config import APP_URL, get_settings
 from clients import send_email
 from itertools import groupby
 from html import escape
 from urllib.parse import quote
 
 logger = logging.getLogger(__name__)
-
-APP_URL = "https://myinkdrop.com"
 
 
 def build_cover_html(cover_url: str | None) -> str:

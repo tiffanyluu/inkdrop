@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Signup from "./components/Signup";
 import Login from "./components/Login";
+import ForgotPassword from "./components/ForgotPassword";
 import Logo from "./components/Logo";
 import NotificationBell from "./components/NotificationBell";
 import UserMenu from "./components/UserMenu";
@@ -8,6 +9,7 @@ import Search from "./pages/Search";
 import Library from "./pages/Library";
 import Notifications from "./pages/Notifications";
 import Unsubscribe from "./pages/Unsubscribe";
+import ResetPassword from "./pages/ResetPassword";
 import { Routes, Route, Link, useLocation } from "react-router";
 import type { UnseenCount, User } from "./types";
 
@@ -16,6 +18,7 @@ export default function App() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [showSignup, setShowSignup] = useState<boolean>(false);
+  const [showForgotPassword, setShowForgotPassword] = useState<boolean>(false);
   const [unseenCount, setUnseenCount] = useState<number>(0);
   const location = useLocation();
 
@@ -113,6 +116,7 @@ export default function App() {
   const onSearch = location.pathname.startsWith("/search");
 
   if (location.pathname === "/unsubscribe") return <Unsubscribe />;
+  if (location.pathname === "/reset-password") return <ResetPassword />;
   if (loading)
     return (
       <div className="splash" role="status" aria-label="Loading">
@@ -154,7 +158,20 @@ export default function App() {
           <Logo />
         </div>
         <div className="w-full max-w-sm">
-          {showSignup ? (
+          {showForgotPassword ? (
+            <>
+              <ForgotPassword />
+              <p className="mt-6 text-center text-sm text-stone-500">
+                Remember your password?{" "}
+                <button
+                  onClick={() => setShowForgotPassword(false)}
+                  className="font-medium text-stone-900 hover:underline"
+                >
+                  Log in
+                </button>
+              </p>
+            </>
+          ) : showSignup ? (
             <>
               <Signup onSignup={handleLogin} />
               <p className="mt-6 text-center text-sm text-stone-500">
@@ -169,7 +186,10 @@ export default function App() {
             </>
           ) : (
             <>
-              <Login onLogin={handleLogin} />
+              <Login
+                onLogin={handleLogin}
+                onForgotPassword={() => setShowForgotPassword(true)}
+              />
               <p className="mt-6 text-center text-sm text-stone-500">
                 New to inkdrop?{" "}
                 <button
