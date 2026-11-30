@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import type { NotificationItem } from "../types";
 import NotificationRow from "../components/NotificationRow";
 import { NotificationRowSkeleton } from "../components/Skeletons";
+import { useDeleteNotification } from "../useDeleteNotification";
 
 interface NotificationsProps {
   onSeen: () => void;
@@ -15,6 +16,10 @@ export default function Notifications({ onSeen }: NotificationsProps) {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { deleted, handleDelete, handleUndo } = useDeleteNotification(
+    setNotifications,
+    onSeen,
+  );
 
   const loadNotifications = async () => {
     try {
@@ -129,6 +134,12 @@ export default function Notifications({ onSeen }: NotificationsProps) {
               key={notification.notification_public_id}
               notification={notification}
               onClick={handleClickNotification}
+              onDelete={handleDelete}
+              deleted={
+                deleted?.notification_public_id ===
+                notification.notification_public_id
+              }
+              onUndo={handleUndo}
             />
           ))}
         </div>

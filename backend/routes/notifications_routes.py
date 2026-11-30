@@ -2,13 +2,13 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
-from exceptions import NotificationNotFoundError
-from controllers import notifications_controller
-from dependencies import CurrentUser, DbPool
-
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
+
+from controllers import notifications_controller
+from dependencies import CurrentUser, DbPool
+from exceptions import NotificationNotFoundError
 
 router = APIRouter(prefix="/notifications")
 
@@ -59,6 +59,18 @@ async def set_notification_seen(
 ) -> None:
     try:
         await notifications_controller.mark_notification_seen(
+            pool, user["row_id"], notification_public_id
+        )
+    except NotificationNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.delete("/{notification_public_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_notification(
+    user: CurrentUser, pool: DbPool, notification_public_id: UUID
+) -> None:
+    try:
+        await notifications_controller.remove_notification(
             pool, user["row_id"], notification_public_id
         )
     except NotificationNotFoundError as e:

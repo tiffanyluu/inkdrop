@@ -5,7 +5,7 @@ from decimal import Decimal
 from asyncpg import Pool, UniqueViolationError
 
 from clients import AthreaClient, MangadexClient
-from db import titles_db, notifications_db, subscriptions_db
+from db import notifications_db, subscriptions_db, titles_db
 from exceptions import SourceNotFoundError
 from models import ChapterFeed, SourceType, StandardizedSource, TitleSource
 
@@ -191,27 +191,30 @@ async def add_title(
             title_name, title_status, cover_url, description, _, _ = athrea_info
 
         try:
-            async with pool.acquire() as conn:
-                async with conn.transaction():
-                    if title_row_id is None:
-                        title_row_id, _ = await titles_db.create_title(
-                            conn, title_name, title_status, cover_url, description
-                        )
-                    await titles_db.create_title_source(
-                        conn,
-                        title_row_id,
-                        source.source_id,
-                        source.source_type,
-                        latest_free_chapter,
-                        latest_free_chapter_datetime,
+            async with pool.acquire() as conn, conn.transaction():
+                if title_row_id is None:
+                    title_row_id, _ = await titles_db.create_title(
+                        conn, title_name, title_status, cover_url, description
                     )
+                await titles_db.create_title_source(
+                    conn,
+                    title_row_id,
+                    source.source_id,
+                    source.source_type,
+                    latest_free_chapter,
+                    latest_free_chapter_datetime,
+                )
         except UniqueViolationError:
             async with pool.acquire() as conn:
                 row = await titles_db.get_title_by_source(
                     conn, source.source_id, source.source_type
                 )
+            if row is None:
+                raise
             title_row_id = row["row_id"]
 
+    if title_row_id is None:
+        raise ValueError("At least one source is required")
     return title_row_id
 
 

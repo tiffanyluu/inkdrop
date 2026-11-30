@@ -1,5 +1,3 @@
-import asyncio
-
 from httpx import AsyncClient, HTTPStatusError, RequestError, Timeout, TimeoutException
 
 from exceptions import MangadexError, MangadexNotFoundError
@@ -79,18 +77,3 @@ class MangadexClient:
         )
         chapters = ChapterFeed.model_validate(response)
         return chapters
-
-
-if __name__ == "__main__":
-
-    async def test():
-        client = MangadexClient()
-        try:
-            chapter = await client.get_chapters("0184c74d-5c59-45db-83dd-c00456cf6fe3")
-            print(chapter.model_dump_json(indent=2))
-            # manga = await client.get_manga("0184c74d-5c59-45db-83dd-c00456cf6fe3")
-            # print(manga.model_dump_json(indent=2))
-        finally:
-            await client.close()
-
-    asyncio.run(test())

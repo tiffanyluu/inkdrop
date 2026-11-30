@@ -1,4 +1,3 @@
-from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -81,12 +80,13 @@ async def count_unseen_notifications(conn: Connection, user_row_id: int) -> int:
 async def list_unemailed_notifications(conn: Connection) -> list[Record]:
     return await conn.fetch(
         """
-        SELECT u.first_name, u.email, t.title_name, n.chapter, 
+        SELECT u.first_name, u.email, u.unsubscribe_token, t.title_name, t.cover_url, n.chapter, 
             n.row_id AS notification_row_id, u.row_id AS user_row_id
         FROM notifications n
         JOIN users u ON n.user_row_id = u.row_id
         JOIN titles t ON n.title_row_id = t.row_id
         WHERE n.emailed_datetime IS NULL AND n.seen_datetime IS NULL
+            AND n.create_datetime >= u.email_digest_enabled_datetime
         ORDER BY u.row_id, n.create_datetime
         """,
     )
@@ -102,4 +102,18 @@ async def set_notification_emailed(
         WHERE row_id = ANY($1)
         """,
         notification_row_ids,
+    )
+
+
+async def delete_notification(
+    conn: Connection, user_row_id: int, notification_public_id: UUID
+) -> UUID | None:
+    return await conn.fetchval(
+        """
+        DELETE FROM notifications
+        WHERE user_row_id = $1 AND notification_public_id = $2
+        RETURNING notification_public_id
+        """,
+        user_row_id,
+        notification_public_id,
     )

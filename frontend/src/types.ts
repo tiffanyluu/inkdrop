@@ -3,6 +3,7 @@ export interface User {
   email: string;
   first_name: string;
   last_name: string;
+  email_digest_enabled: boolean;
 }
 
 export type SourceType = "MANGADEX" | "ATHREA";

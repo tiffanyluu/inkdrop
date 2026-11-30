@@ -48,3 +48,19 @@ class CoverError(Exception):
 
 class CoverNotFoundError(Exception):
     pass
+
+
+class UnsubscribeTokenNotFoundError(Exception):
+    pass
+
+
+class TooManyLoginAttemptsError(Exception):
+    pass
+
+
+class TooManyPasswordResetRequestsError(Exception):
+    pass
+
+
+class InvalidPasswordResetTokenError(Exception):
+    pass

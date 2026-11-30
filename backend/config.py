@@ -3,6 +3,8 @@ from functools import lru_cache
 from pydantic import PostgresDsn, RedisDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+APP_URL = "https://myinkdrop.com"
+
 
 class Settings(BaseSettings):
     database_url: PostgresDsn
