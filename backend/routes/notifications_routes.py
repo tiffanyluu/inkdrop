@@ -63,3 +63,15 @@ async def set_notification_seen(
         )
     except NotificationNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.delete("/{notification_public_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_notification(
+    user: CurrentUser, pool: DbPool, notification_public_id: UUID
+) -> None:
+    try:
+        await notifications_controller.remove_notification(
+            pool, user["row_id"], notification_public_id
+        )
+    except NotificationNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))

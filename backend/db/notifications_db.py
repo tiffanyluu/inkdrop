@@ -104,3 +104,17 @@ async def set_notification_emailed(
         """,
         notification_row_ids,
     )
+
+
+async def delete_notification(
+    conn: Connection, user_row_id: int, notification_public_id: UUID
+) -> UUID | None:
+    return await conn.fetchval(
+        """
+        DELETE FROM notifications
+        WHERE user_row_id = $1 AND notification_public_id = $2
+        RETURNING notification_public_id
+        """,
+        user_row_id,
+        notification_public_id,
+    )

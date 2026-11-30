@@ -4,6 +4,7 @@ import type { NotificationItem } from "../types";
 import NotificationRow from "./NotificationRow";
 import { NotificationRowSkeleton } from "./Skeletons";
 import { useCloseOnOutsideClick } from "../useCloseOnOutsideClick";
+import { useDeleteNotification } from "../useDeleteNotification";
 
 interface NotificationBellProps {
   unseenCount: number;
@@ -21,6 +22,13 @@ export default function NotificationBell({
   const [error, setError] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { deleted, handleDelete, handleUndo, finishDelete } =
+    useDeleteNotification(setNotifications, onSeen);
+
+  const closeDropdown = () => {
+    finishDelete();
+    setOpen(false);
+  };
 
   const loadNotifications = async () => {
     try {
@@ -37,13 +45,15 @@ export default function NotificationBell({
   };
 
   const handleToggle = () => {
-    if (!open) {
+    if (open) {
+      closeDropdown();
+    } else {
       loadNotifications();
+      setOpen(true);
     }
-    setOpen(!open);
   };
 
-  useCloseOnOutsideClick(wrapperRef, open, () => setOpen(false));
+  useCloseOnOutsideClick(wrapperRef, open, closeDropdown);
 
   const handleClickNotification = async (notification: NotificationItem) => {
     if (notification.seen_datetime === null) {
@@ -52,7 +62,7 @@ export default function NotificationBell({
       });
       onSeen();
     }
-    setOpen(false);
+    closeDropdown();
     if (notification.subscription_public_id !== null) {
       navigate(`/library/${notification.subscription_public_id}`);
     }
@@ -133,11 +143,17 @@ export default function NotificationBell({
                     key={notification.notification_public_id}
                     notification={notification}
                     onClick={handleClickNotification}
+                    onDelete={handleDelete}
+                    deleted={
+                      deleted?.notification_public_id ===
+                      notification.notification_public_id
+                    }
+                    onUndo={handleUndo}
                   />
                 ))}
                 <Link
                   to="/notifications"
-                  onClick={() => setOpen(false)}
+                  onClick={closeDropdown}
                   className="block border-t border-stone-100 px-4 py-3 text-center text-[13px] font-medium text-stone-600 hover:text-stone-900"
                 >
                   See all notifications

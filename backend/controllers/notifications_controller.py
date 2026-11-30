@@ -35,3 +35,15 @@ async def mark_all_notifications_seen(pool: Pool, user_row_id: int) -> None:
 async def get_unseen_count(pool: Pool, user_row_id: int) -> int:
     async with pool.acquire() as conn:
         return await notifications_db.count_unseen_notifications(conn, user_row_id)
+
+
+async def remove_notification(
+    pool: Pool, user_row_id: int, notification_public_id: UUID
+) -> None:
+    async with pool.acquire() as conn:
+        val = await notifications_db.delete_notification(
+            conn, user_row_id, notification_public_id
+        )
+
+    if val is None:
+        raise NotificationNotFoundError("Notification was not found")
