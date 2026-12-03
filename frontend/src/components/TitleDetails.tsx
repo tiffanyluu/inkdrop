@@ -67,7 +67,12 @@ export default function TitleDetails({
     setError(null);
     const oldChapter = subscription?.latest_read_chapter ?? null;
     setSubscription((prev) =>
-      prev === null ? prev : { ...prev, latest_read_chapter: String(chapter) },
+      prev === null
+        ? prev
+        : {
+            ...prev,
+            latest_read_chapter: chapter === null ? null : String(chapter),
+          },
     );
     try {
       const response = await fetch(
