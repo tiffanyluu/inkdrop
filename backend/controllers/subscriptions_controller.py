@@ -56,11 +56,17 @@ async def update_subscription(
     user_row_id: int,
     subscription_public_id: UUID,
     latest_read_chapter: Decimal | None,
+    update_read_chapter: bool,
     read_url: str | None,
 ) -> None:
     async with pool.acquire() as conn:
         val = await subscriptions_db.update_subscription(
-            conn, user_row_id, subscription_public_id, latest_read_chapter, read_url
+            conn,
+            user_row_id,
+            subscription_public_id,
+            latest_read_chapter,
+            update_read_chapter,
+            read_url,
         )
 
     if val is None:

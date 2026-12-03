@@ -1,16 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router";
-import type { SubscriptionDetail, TitleStatus } from "../types";
+import type { SubscriptionDetail } from "../types";
+import { statusLabels } from "../statusLabels";
 import Cover from "./Cover";
 import { PanelSkeleton } from "./Skeletons";
 import { useCloseOnOutsideClick } from "../useCloseOnOutsideClick";
-
-const statusLabels: Record<TitleStatus, string> = {
-  ONGOING: "Ongoing",
-  COMPLETED: "Completed",
-  HIATUS: "On hiatus",
-  CANCELED: "Canceled",
-};
 
 interface TitleDetailsProps {
   subscriptionPublicId: string;
@@ -69,7 +63,7 @@ export default function TitleDetails({
 
   useCloseOnOutsideClick(moreRef, moreOpen, () => setMoreOpen(false));
 
-  const handleMarkChapterRead = async (chapter: number) => {
+  const handleMarkChapterRead = async (chapter: number | null) => {
     setError(null);
     try {
       const response = await fetch(
@@ -253,10 +247,12 @@ export default function TitleDetails({
     nextChapter = latestChapter;
   }
   const previousChapter =
-    readChapter === null ? null : Math.ceil(readChapter) - 1;
+    readChapter === null || readChapter <= 1
+      ? null
+      : Math.ceil(readChapter) - 1;
   const canGoForward =
     latestChapter !== null && (readChapter ?? 0) < latestChapter;
-  const canGoBack = previousChapter !== null && previousChapter >= 0;
+  const canGoBack = readChapter !== null;
 
   const stepButtonClass =
     "flex h-11 w-8 items-center justify-center text-stone-400 transition hover:text-stone-900";
@@ -392,10 +388,7 @@ export default function TitleDetails({
               <span className="flex">
                 {canGoBack && (
                   <button
-                    onClick={() =>
-                      previousChapter !== null &&
-                      handleMarkChapterRead(previousChapter)
-                    }
+                    onClick={() => handleMarkChapterRead(previousChapter)}
                     aria-label="Go back one chapter"
                     className={stepButtonClass}
                   >

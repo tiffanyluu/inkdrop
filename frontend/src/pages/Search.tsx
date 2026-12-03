@@ -1,8 +1,11 @@
 import React, { useState } from "react";
+import { Link, Navigate, useMatch } from "react-router";
 import type { TitleResult } from "../types";
 import Cover from "../components/Cover";
+import TitlePreview from "../components/TitlePreview";
 
 export default function Search() {
+  const match = useMatch("/search/:sourceType/:sourceId");
   const [query, setQuery] = useState<string>("");
   const [titles, setTitles] = useState<TitleResult[] | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -58,6 +61,27 @@ export default function Search() {
       setSubscribingNames((names) => names.filter((name) => name !== sourceId));
     }
   };
+  if (match !== null) {
+    const title = titles?.find((title) =>
+      title.sources.some(
+        (source) =>
+          source.source_type === match.params.sourceType &&
+          source.source_id === match.params.sourceId,
+      ),
+    );
+    if (title === undefined) return <Navigate to="/search" replace />;
+    const sourceId = title.sources[0].source_id;
+    return (
+      <TitlePreview
+        key={sourceId}
+        title={title}
+        subscribed={title.subscribed || subscribedNames.includes(sourceId)}
+        subscribing={subscribingNames.includes(sourceId)}
+        onSubscribe={handleSubscribe}
+      />
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[680px] px-4 pt-6 pb-10 md:pt-12">
       <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">
@@ -102,14 +126,19 @@ export default function Search() {
                 key={title.sources[0].source_id}
                 className="flex items-center gap-4 border-b border-stone-100 py-3.5"
               >
-                <Cover
-                  titleName={title.name}
-                  coverUrl={title.cover_url}
-                  className="h-[72px] w-12 rounded"
-                />
-                <span className="min-w-0 flex-1 text-[15px] font-medium">
-                  {title.name}
-                </span>
+                <Link
+                  to={`/search/${title.sources[0].source_type}/${encodeURIComponent(title.sources[0].source_id)}`}
+                  className="flex min-w-0 flex-1 items-center gap-4"
+                >
+                  <Cover
+                    titleName={title.name}
+                    coverUrl={title.cover_url}
+                    className="h-[72px] w-12 rounded"
+                  />
+                  <span className="min-w-0 flex-1 text-[15px] font-medium hover:underline">
+                    {title.name}
+                  </span>
+                </Link>
                 {title.subscribed ||
                 subscribedNames.includes(title.sources[0].source_id) ? (
                   <span className="flex h-10 items-center gap-1.5 px-3 text-sm font-medium text-stone-500">

@@ -22,6 +22,14 @@ export interface TitleResult {
 
 export type TitleStatus = "ONGOING" | "COMPLETED" | "HIATUS" | "CANCELED";
 
+export interface TitlePreviewDetail {
+  name: string;
+  title_status: TitleStatus;
+  cover_url: string | null;
+  description: string | null;
+  latest_free_chapter: string | null;
+}
+
 export interface SubscriptionItem {
   title_public_id: string;
   title_name: string;

@@ -104,6 +104,7 @@ async def update_subscription(
             user["row_id"],
             subscription_public_id,
             update.latest_read_chapter,
+            "latest_read_chapter" in update.model_fields_set,
             update.read_url,
         )
     except SubscriptionNotFoundError as e:
