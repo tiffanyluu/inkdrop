@@ -36,6 +36,8 @@ export default function TitleDetails({
   const [editingChapter, setEditingChapter] = useState<boolean>(false);
   const [chapterInput, setChapterInput] = useState<string>("");
   const moreRef = useRef<HTMLDivElement>(null);
+  const chapterInputRef = useRef<HTMLInputElement>(null);
+  const cancelChapterRef = useRef<boolean>(false);
 
   const loadSubscription = async () => {
     try {
@@ -149,12 +151,20 @@ export default function TitleDetails({
     setEditingChapter(true);
   };
 
-  const handleSaveChapter = async (
-    event: React.SubmitEvent<HTMLFormElement>,
-  ) => {
-    event.preventDefault();
+  const handleSaveChapter = async () => {
     setEditingChapter(false);
+    if (cancelChapterRef.current) {
+      cancelChapterRef.current = false;
+      return;
+    }
     if (chapterInput === "" || Number(chapterInput) < 0) return;
+    if (
+      subscription !== null &&
+      subscription.latest_read_chapter !== null &&
+      Number(chapterInput) === Number(subscription.latest_read_chapter)
+    ) {
+      return;
+    }
     await handleMarkChapterRead(Number(chapterInput));
   };
 
@@ -341,20 +351,27 @@ export default function TitleDetails({
           <div className="flex h-11 items-center gap-3 lg:mt-6">
             {editingChapter ? (
               <form
-                onSubmit={handleSaveChapter}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  chapterInputRef.current?.blur();
+                }}
                 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight lg:text-[26px]"
               >
                 <label htmlFor="chapter">Chapter</label>
                 <input
                   id="chapter"
+                  ref={chapterInputRef}
                   type="number"
                   min="0"
                   step="any"
                   value={chapterInput}
                   onChange={(e) => setChapterInput(e.target.value)}
-                  onBlur={() => setEditingChapter(false)}
+                  onBlur={handleSaveChapter}
                   onKeyDown={(e) => {
-                    if (e.key === "Escape") setEditingChapter(false);
+                    if (e.key === "Escape") {
+                      cancelChapterRef.current = true;
+                      e.currentTarget.blur();
+                    }
                   }}
                   autoFocus
                   className="h-10 w-[4.5ch] [appearance:textfield] rounded-md border border-stone-300 bg-white px-1.5 tabular-nums outline-none focus:border-accent [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
