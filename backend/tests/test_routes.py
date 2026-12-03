@@ -60,6 +60,25 @@ async def test_get_subscription(client):
     assert "description" in response.json()
 
 
+async def test_reset_chapter_to_not_started(client):
+    await signup_and_login(client, "first@example.com")
+    response = await client.post(
+        "/subscriptions",
+        json={"sources": [{"source_id": "mangadex-id", "source_type": "MANGADEX"}]},
+    )
+    subscription_public_id = response.json()["subscription_public_id"]
+    url = f"/subscriptions/{subscription_public_id}"
+
+    await client.patch(url, json={"latest_read_chapter": 1})
+    await client.patch(url, json={"read_url": "https://example.com"})
+    response = await client.get(url)
+    assert response.json()["latest_read_chapter"] == "1"
+
+    await client.patch(url, json={"latest_read_chapter": None})
+    response = await client.get(url)
+    assert response.json()["latest_read_chapter"] is None
+
+
 async def test_cannot_get_other_users_subscription(client):
     await signup_and_login(client, "first@example.com")
     response = await client.post(

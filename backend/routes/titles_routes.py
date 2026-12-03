@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,8 +13,13 @@ from dependencies import (
     get_current_user,
     get_mangadex_client,
 )
-from exceptions import AthreaError, MangadexError
-from models import TitleSource
+from exceptions import (
+    AthreaError,
+    AthreaNotFoundError,
+    MangadexError,
+    MangadexNotFoundError,
+)
+from models import SourceType, TitleSource
 
 router = APIRouter(prefix="/titles", dependencies=[Depends(get_current_user)])
 
@@ -70,3 +76,45 @@ async def search_titles(
             )
         )
     return search_results
+
+
+class TitlePreview(BaseModel):
+    name: str
+    title_status: str
+    cover_url: str | None
+    description: str | None
+    latest_free_chapter: Decimal | None
+
+
+@router.get("/preview")
+async def get_title_preview(
+    source_id: str,
+    source_type: SourceType,
+    mangadex_client: Annotated[MangadexClient, Depends(get_mangadex_client)],
+    athrea_client: Annotated[AthreaClient, Depends(get_athrea_client)],
+) -> TitlePreview:
+    try:
+        (
+            name,
+            title_status,
+            cover_url,
+            description,
+            latest_free_chapter,
+            _,
+        ) = await titles_controller.fetch_source_info(
+            mangadex_client,
+            athrea_client,
+            TitleSource(source_id=source_id, source_type=source_type),
+        )
+    except (MangadexNotFoundError, AthreaNotFoundError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except (MangadexError, AthreaError) as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+    return TitlePreview(
+        name=name,
+        title_status=title_status,
+        cover_url=cover_url,
+        description=description,
+        latest_free_chapter=latest_free_chapter,
+    )

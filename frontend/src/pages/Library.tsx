@@ -106,10 +106,18 @@ export default function Library() {
     subscriptions === null
       ? []
       : subscriptions
-          .filter((s) => !s.has_new_chapter)
+          .filter((s) => !s.has_new_chapter && s.latest_read_chapter !== null)
+          .sort((a, b) => a.title_name.localeCompare(b.title_name));
+  const notStartedSubscriptions =
+    subscriptions === null
+      ? []
+      : subscriptions
+          .filter((s) => s.latest_read_chapter === null)
           .sort((a, b) => a.title_name.localeCompare(b.title_name));
   const firstSubscription =
-    newChapterSubscriptions[0] ?? caughtUpSubscriptions[0];
+    newChapterSubscriptions[0] ??
+    caughtUpSubscriptions[0] ??
+    notStartedSubscriptions[0];
 
   useEffect(() => {
     if (
@@ -264,6 +272,14 @@ export default function Library() {
                 Caught up
               </h2>
               {caughtUpSubscriptions.map(renderRow)}
+            </>
+          )}
+          {notStartedSubscriptions.length > 0 && (
+            <>
+              <h2 className="mx-2 mt-5 mb-1.5 text-xs font-semibold tracking-wider text-stone-400 uppercase md:mx-3">
+                Not started
+              </h2>
+              {notStartedSubscriptions.map(renderRow)}
             </>
           )}
         </div>

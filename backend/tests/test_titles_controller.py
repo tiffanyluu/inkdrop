@@ -238,7 +238,7 @@ async def test_search_puts_best_title_match_first(mangadex_client, athrea_client
     assert source_ids == ["exact-match", "starts-with-match", "alt-title-match"]
 
 
-async def test_new_subscription_starts_caught_up(
+async def test_new_subscription_starts_not_started(
     pool, mangadex_client, athrea_client, user_row_id
 ):
     subscription_public_id = await subscriptions_controller.add_subscription(
@@ -249,7 +249,7 @@ async def test_new_subscription_starts_caught_up(
         pool, user_row_id, subscription_public_id
     )
 
-    assert subscription["latest_read_chapter"] == subscription["latest_free_chapter"]
+    assert subscription["latest_read_chapter"] is None
     assert subscription["has_new_chapter"] is False
 
 

@@ -255,7 +255,10 @@ export default function App() {
             <Route path="/" element={null} />
             <Route path="/library/:subscriptionPublicId" element={null} />
           </Route>
-          <Route path="/search" element={<Search />} />
+          <Route element={<Search />}>
+            <Route path="/search" element={null} />
+            <Route path="/search/:sourceType/:sourceId" element={null} />
+          </Route>
           <Route
             path="/notifications"
             element={<Notifications onSeen={fetchUnseenCount} />}

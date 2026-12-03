@@ -10,7 +10,7 @@ async def create_subscription(
     return await conn.fetchval(
         """
         INSERT INTO subscriptions (user_row_id, title_row_id, latest_read_chapter, latest_notified_chapter)
-        SELECT $1, $2, MAX(title_sources.latest_free_chapter), MAX(title_sources.latest_free_chapter)
+        SELECT $1, $2, NULL, MAX(title_sources.latest_free_chapter)
         FROM title_sources
         WHERE title_sources.title_row_id = $2 
         RETURNING subscription_public_id
@@ -46,7 +46,7 @@ async def list_subscriptions(conn: Connection, user_row_id: int) -> list[Record]
             s.read_url,
             MAX(ts.latest_free_chapter) AS latest_free_chapter,
             COALESCE(
-                MAX(ts.latest_free_chapter) > COALESCE(s.latest_read_chapter, 0),
+                MAX(ts.latest_free_chapter) > s.latest_read_chapter,
                 false
             ) AS has_new_chapter
         FROM subscriptions s
@@ -78,7 +78,7 @@ async def get_subscription(
             s.read_url,
             MAX(ts.latest_free_chapter) AS latest_free_chapter,
             COALESCE(
-                MAX(ts.latest_free_chapter) > COALESCE(s.latest_read_chapter, 0),
+                MAX(ts.latest_free_chapter) > s.latest_read_chapter,
                 false
             ) AS has_new_chapter
         FROM subscriptions s
@@ -97,19 +97,21 @@ async def update_subscription(
     user_row_id: int,
     subscription_public_id: UUID,
     latest_read_chapter: Decimal | None,
+    update_read_chapter: bool,
     read_url: str | None,
 ) -> UUID | None:
     return await conn.fetchval(
         """
         UPDATE subscriptions
-        SET latest_read_chapter = COALESCE($3, latest_read_chapter),
-            read_url = COALESCE($4, read_url)
+        SET latest_read_chapter = CASE WHEN $4 THEN $3 ELSE latest_read_chapter END,
+            read_url = COALESCE($5, read_url)
         WHERE user_row_id = $1 AND subscription_public_id = $2
         RETURNING subscription_public_id
         """,
         user_row_id,
         subscription_public_id,
         latest_read_chapter,
+        update_read_chapter,
         read_url,
     )
 
