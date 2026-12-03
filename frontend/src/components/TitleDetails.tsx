@@ -71,6 +71,10 @@ export default function TitleDetails({
 
   const handleMarkChapterRead = async (chapter: number) => {
     setError(null);
+    const oldChapter = subscription?.latest_read_chapter ?? null;
+    setSubscription((prev) =>
+      prev === null ? prev : { ...prev, latest_read_chapter: String(chapter) },
+    );
     try {
       const response = await fetch(
         `/api/subscriptions/${subscriptionPublicId}`,
@@ -90,6 +94,9 @@ export default function TitleDetails({
       await loadSubscription();
       onChanged();
     } catch (err) {
+      setSubscription((prev) =>
+        prev === null ? prev : { ...prev, latest_read_chapter: oldChapter },
+      );
       setError(err instanceof Error ? err.message : "Something went wrong");
     }
   };
