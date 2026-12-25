@@ -59,32 +59,25 @@ async def search_titles(
 
     for athrea_result in athrea_results:
         athrea_name = normalize_name(athrea_result.name)
-        athrea_authors = []
-        if athrea_result.authors is not None:
-            for author in athrea_result.authors:
-                athrea_authors.append(normalize_author(author))
-        athrea_alt_titles = []
-        if athrea_result.alt_titles is not None:
-            for title in athrea_result.alt_titles:
-                athrea_alt_titles.append(normalize_name(title))
+        athrea_alt_titles = [normalize_name(t) for t in athrea_result.alt_titles or []]
 
+        candidates = [
+            group
+            for group in groups
+            if group[0].source_type == "MANGADEX"
+            and len(group) == 1
+            and normalize_name(group[0].name) == athrea_name
+        ]
         matching_group = None
-        for group in groups:
-            mangadex_result = group[0]
-            if mangadex_result.source_type != "MANGADEX" or len(group) > 1:
-                continue
-            if normalize_name(mangadex_result.name) != athrea_name:
-                continue
-            if mangadex_result.authors is not None:
-                for author in mangadex_result.authors:
-                    if normalize_author(author) in athrea_authors:
-                        matching_group = group
-            if mangadex_result.alt_titles is not None:
-                for title in mangadex_result.alt_titles:
-                    if normalize_name(title) in athrea_alt_titles:
-                        matching_group = group
-            if matching_group is not None:
+        for group in candidates:
+            if any(
+                normalize_name(t) in athrea_alt_titles
+                for t in group[0].alt_titles or []
+            ):
+                matching_group = group
                 break
+        if matching_group is None and len(candidates) == 1:
+            matching_group = candidates[0]
 
         if matching_group is None:
             groups.append([athrea_result])

@@ -70,19 +70,12 @@ class AthreaClient:
         html = await self._get(f"/manga/{slug}/")
         soup = BeautifulSoup(html, "html.parser")
 
-        status = None
-        author_results = []
-        alt_title_results = []
-        for row in soup.select("table.infotable tr"):
-            cells = row.select("td")
-            if cells[0].text.strip() == "Status":
-                status = cells[1].text.strip()
-            elif cells[0].text.strip() == "Author":
-                for name in cells[1].text.split(","):
-                    author_results.append(name.strip())
-            elif cells[0].text.strip() == "Alternative":
-                for title in cells[1].text.split(","):
-                    alt_title_results.append(title.strip())
+        status_el = soup.select_one("span.asv-status")
+        if status_el is None:
+            raise AthreaError("Athrea page layout changed: Status not found")
+
+        alt_el = soup.select_one("span.ats-alias-value")
+        alt_titles = [t.strip() for t in alt_el.text.split(",")] if alt_el else []
 
         latest_free_chapter = None
         latest_free_chapter_datetime = None
@@ -91,22 +84,22 @@ class AthreaClient:
             chapter = Decimal(get_attribute(li, "data-num"))
             if select_tag(li, "a").has_attr("href"):
                 latest_free_chapter = chapter
+                date_el = li.select_one("span.chapterdate span.long") or select_tag(
+                    li, "span.chapterdate"
+                )
                 latest_free_chapter_datetime = datetime.strptime(
-                    select_tag(li, "span.chapterdate").text.strip(), "%B %d, %Y"
+                    date_el.text.strip(), "%B %d, %Y"
                 ).replace(tzinfo=UTC)
                 break
             if latest_paid_chapter is None:
                 latest_paid_chapter = chapter
 
-        if status is None:
-            raise AthreaError("Athrea page layout changed: Status not found")
-
         return AthreaSeries(
             name=select_tag(soup, "h1.entry-title").text.strip(),
             cover_url=get_attribute(select_tag(soup, "div.thumb img"), "src"),
-            authors=author_results,
-            alt_titles=alt_title_results,
-            status=status,
+            authors=[],
+            alt_titles=alt_titles,
+            status=list(status_el.stripped_strings)[-1],
             description=select_tag(soup, "div.entry-content").text.strip(),
             latest_free_chapter=latest_free_chapter,
             latest_free_chapter_datetime=latest_free_chapter_datetime,
