@@ -147,7 +147,7 @@ async def test_search_merges_same_name_and_author(mangadex_client, athrea_client
     assert len(grouped_results[1]) == 1
 
 
-async def test_search_does_not_merge_same_name_different_author(
+async def test_search_merges_same_name_when_athrea_has_no_authors(
     mangadex_client, athrea_client
 ):
     mangadex_client.search_results = [
@@ -172,9 +172,8 @@ async def test_search_does_not_merge_same_name_different_author(
         mangadex_client, athrea_client, "venus"
     )
 
-    assert len(grouped_results) == 2
-    assert len(grouped_results[0]) == 1
-    assert len(grouped_results[1]) == 1
+    assert len(grouped_results) == 1
+    assert len(grouped_results[0]) == 2
 
 
 async def test_search_does_not_merge_two_mangadex_results_with_same_name(
